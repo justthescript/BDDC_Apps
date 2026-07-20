@@ -225,8 +225,8 @@
   /* ================================================================
    * CONFIG — paste your Apps Script web app /exec URL here
    * ================================================================ */
-  const API_URL = 'PASTE_YOUR_EXEC_URL_HERE';
-
+const API_URL = 'https://script.google.com/macros/s/AKfycbyAg7BtiyBsS17q-0oeOBIkWfxBj24I7cBny99DbvjkZwle5DbYGO52DBdoCOI1q0_3ig/exec';
+  
   const CACHE_KEY = 'bddc-board-app-structure';
   const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   const norm = s => String(s || '').replace(/\s+/g, ' ').trim().toLowerCase();
