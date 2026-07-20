@@ -103,6 +103,8 @@
     .scale .cell:has(input:checked){background:var(--blush);}
     .scale .cell input{accent-color:var(--pink);display:block;margin:4px auto 0;}
     .notice{color:var(--muted);font-style:italic;}
+    .decline-note{background:var(--blush);border-left:4px solid var(--pink);border-radius:10px;
+      padding:12px 16px;margin-top:10px;font-family:'Zilla Slab',serif;color:var(--ink-deep);}
 
     .actions{margin-top:34px;text-align:center;}
     button.submit{font-family:'Zilla Slab',serif;font-weight:600;font-size:1.18rem;letter-spacing:.03em;
@@ -225,14 +227,42 @@
   /* ================================================================
    * CONFIG — paste your Apps Script web app /exec URL here
    * ================================================================ */
-const API_URL = 'https://script.google.com/macros/s/AKfycbxdo4phKjrM-Tl-Ceh55jE7o2mTRx-Xw4HX9U-cfGVrg4xsqVyI3jQuZDnaQn96HV1_fg/exec';
-  
+  const API_URL = 'https://script.google.com/macros/s/AKfycbxdo4phKjrM-Tl-Ceh55jE7o2mTRx-Xw4HX9U-cfGVrg4xsqVyI3jQuZDnaQn96HV1_fg/exec';
+
   const CACHE_KEY = 'bddc-board-app-structure';
   const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   const norm = s => String(s || '').replace(/\s+/g, ' ').trim().toLowerCase();
 
   let FORM = null, CONDITIONS = [];
   const $ = id => document.getElementById(id);
+
+  /* ---------- validation rules (matched against question titles) ---------- */
+  const FIELD_RULES = {
+    phone: { match: t => /phone/i.test(t), numeric: true, maxlen: 10,
+             test: v => /^\d{10}$/.test(v),
+             msg: 'Please enter a 10-digit phone number (numbers only).' },
+    zip:   { match: t => /zip/i.test(t), numeric: true, maxlen: 5,
+             test: v => /^\d{5}$/.test(v),
+             msg: 'Please enter a 5-digit ZIP code (numbers only).' },
+    email: { match: t => /e-?mail/i.test(t),
+             test: v => v === '' || v.indexOf('@') > 0,
+             msg: 'Please enter a valid email address (must contain @).' }
+  };
+  function ruleFor(title) {
+    for (const k in FIELD_RULES) if (FIELD_RULES[k].match(title)) return k;
+    return null;
+  }
+
+  // Checkbox questions where EVERY box must be checked
+  const mustCheckAll = t => /you agree to the following responsibilities/i.test(t);
+  const CHECK_ALL_MSG = 'Please check every box to continue.';
+
+  // Selecting this answer shows a gentle notice under the question
+  const SOFT_DECLINE = {
+    question: 'Do you agree to fulfill these expectations to the best of your ability?',
+    answer: 'No',
+    message: 'We appreciate your submission, however with limited board positions we must choose the applicant that can provide the animals with the time needed to be successful.'
+  };
 
   /* ---------- load structure (cached for instant paint, then revalidated) ---------- */
   async function fetchStructure() {
@@ -289,9 +319,13 @@ const API_URL = 'https://script.google.com/macros/s/AKfycbxdo4phKjrM-Tl-Ceh55jE7
         return `<div class="in-head"><svg class="paw" viewBox="0 0 24 24" aria-hidden="true"><use href="#paw"/></svg>
                 <h3>${esc(item.title)}</h3></div>` +
                (item.helpText ? `<p class="sec-sub">${esc(item.helpText)}</p>` : '');
-      case 'TEXT':
+      case 'TEXT': {
+        const rk = ruleFor(item.title);
+        const r = rk ? FIELD_RULES[rk] : null;
+        const extra = rk ? ` data-rule="${rk}"${r.numeric ? ` inputmode="numeric" maxlength="${r.maxlen}"` : ''}` : '';
         html = `<label class="title" for="${id}">${esc(item.title)}${req}</label>${help}
-                <input type="text" id="${id}" data-id="${item.id}" data-type="TEXT" ${item.required?'data-req="1"':''}>`; break;
+                <input type="text" id="${id}" data-id="${item.id}" data-type="TEXT" ${item.required?'data-req="1"':''}${extra}>`; break;
+      }
       case 'PARAGRAPH_TEXT':
         html = `<label class="title" for="${id}">${esc(item.title)}${req}</label>${help}
                 <textarea id="${id}" data-id="${item.id}" data-type="PARAGRAPH_TEXT" ${item.required?'data-req="1"':''}></textarea>`; break;
@@ -308,7 +342,11 @@ const API_URL = 'https://script.google.com/macros/s/AKfycbxdo4phKjrM-Tl-Ceh55jE7
           html += `<label class="opt other-row"><input type="${t}" name="${id}" value="__other__"><span>Other:</span></label>
                    <input type="text" class="other-text" placeholder="Your answer" aria-label="Other answer">`;
         }
-        html += '</div>'; break;
+        html += '</div>';
+        if (item.type === 'MULTIPLE_CHOICE' && norm(item.title) === norm(SOFT_DECLINE.question)) {
+          html += `<div class="decline-note" data-decline hidden>${esc(SOFT_DECLINE.message)}</div>`;
+        }
+        break;
       }
       case 'LIST':
         html = `<label class="title" for="${id}">${esc(item.title)}${req}</label>${help}
@@ -391,8 +429,25 @@ const API_URL = 'https://script.google.com/macros/s/AKfycbxdo4phKjrM-Tl-Ceh55jE7
     });
   }
   document.addEventListener('change', e => {
-    if (e.target.closest && e.target.closest('#app-form')) applyConditions(true);
+    if (e.target.closest && e.target.closest('#app-form')) { applyConditions(true); applyDecline(); }
   });
+
+  // numeric fields: strip anything that isn't a digit as the user types/pastes
+  document.addEventListener('input', e => {
+    const el = e.target;
+    if (el.dataset && el.dataset.rule && FIELD_RULES[el.dataset.rule].numeric) {
+      const clean = el.value.replace(/\D/g, '');
+      if (clean !== el.value) el.value = clean;
+    }
+  });
+
+  function applyDecline() {
+    document.querySelectorAll('[data-type="MULTIPLE_CHOICE"]').forEach(g => {
+      if (norm(g.dataset.title) !== norm(SOFT_DECLINE.question)) return;
+      const note = g.parentElement.querySelector('[data-decline]');
+      if (note) note.hidden = norm(currentAnswer(g)) !== norm(SOFT_DECLINE.answer);
+    });
+  }
 
   /* ---------- collect + validate (visible sections only) ---------- */
   function collect() {
@@ -412,8 +467,19 @@ const API_URL = 'https://script.google.com/macros/s/AKfycbxdo4phKjrM-Tl-Ceh55jE7
         ).filter(Boolean);
       }
       const empty = val === '' || (Array.isArray(val) && val.length === 0);
-      wrap.classList.toggle('invalid', !!el.dataset.req && empty);
-      if (el.dataset.req && empty && !firstInvalid) firstInvalid = wrap;
+      let error = '';
+      if (el.dataset.req && empty) error = 'This question is required.';
+      if (!error && !empty && el.dataset.rule) {
+        const r = FIELD_RULES[el.dataset.rule];
+        if (!r.test(val)) error = r.msg;
+      }
+      if (!error && type === 'CHECKBOX' && mustCheckAll(el.dataset.title || '')) {
+        const boxes = [...el.querySelectorAll('input[type=checkbox]')].filter(i => i.value !== '__other__');
+        if (boxes.some(b => !b.checked)) error = CHECK_ALL_MSG;
+      }
+      wrap.classList.toggle('invalid', !!error);
+      if (error) wrap.querySelector('.err-msg').textContent = error;
+      if (error && !firstInvalid) firstInvalid = wrap;
       if (!empty) answers[id] = val;
     });
     return { answers, firstInvalid };
@@ -457,6 +523,18 @@ const API_URL = 'https://script.google.com/macros/s/AKfycbxdo4phKjrM-Tl-Ceh55jE7
   });
 
   init();
+
+  /* ---------- iframe auto-height (for embedding on bigdogsdontcry.com) ----------
+     When this page is inside an iframe, it reports its content height to the
+     parent so the embed can resize and the page scrolls as one document. */
+  (function () {
+    if (window.self === window.top) return; // not embedded
+    const report = () => parent.postMessage(
+      { type: 'bddc-form-height', height: document.documentElement.scrollHeight }, '*');
+    new ResizeObserver(report).observe(document.body);
+    window.addEventListener('load', report);
+    report();
+  })();
 </script>
 </body>
 </html>
