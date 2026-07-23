@@ -267,25 +267,43 @@
 
   /* ---------- load structure (cached for instant paint, then revalidated) ---------- */
   async function fetchStructure() {
-    const res = await fetch(API_URL, { method: 'GET' });
+    const res = await fetch(API_URL, { method: 'GET', cache: 'no-store' });
     const data = await res.json();
     if (!data.ok) throw new Error(data.error || 'API returned an error');
     return data;
   }
 
+  /** Has the applicant entered anything yet? */
+  function formIsUntouched() {
+    const filled = [...document.querySelectorAll('#app-form input[type=text],#app-form textarea,' +
+      '#app-form input[type=date],#app-form input[type=time]')].some(el => el.value.trim() !== '');
+    const chosen = document.querySelector('#app-form input:checked') !== null;
+    const listed = [...document.querySelectorAll('#app-form select')].some(el => el.selectedIndex > 0);
+    return !filled && !chosen && !listed;
+  }
+
   async function init() {
-    let painted = false;
+    let painted = false, paintedJson = '';
+    // ?fresh=1 skips the cache entirely — handy when checking form edits
+    const skipCache = /[?&]fresh=1/.test(location.search);
+
     try {
-      const cached = localStorage.getItem(CACHE_KEY);
-      if (cached) { boot(JSON.parse(cached)); painted = true; }
+      const cached = skipCache ? null : localStorage.getItem(CACHE_KEY);
+      if (cached) { boot(JSON.parse(cached)); painted = true; paintedJson = cached; }
     } catch (e) { /* cache is best-effort */ }
 
     try {
       const fresh = await fetchStructure();
-      try { localStorage.setItem(CACHE_KEY, JSON.stringify(fresh)); } catch (e) {}
-      if (!painted) boot(fresh);
-      // if we painted from cache, the fresh copy is saved for next visit;
-      // re-rendering mid-fill would wipe the applicant's answers, so we don't.
+      const freshJson = JSON.stringify(fresh);
+      try { localStorage.setItem(CACHE_KEY, freshJson); } catch (e) {}
+      if (!painted) {
+        boot(fresh);
+      } else if (freshJson !== paintedJson && formIsUntouched()) {
+        // form changed since last visit and nothing has been filled in yet —
+        // safe to swap in the current version. (If the applicant has already
+        // started answering, we leave their session alone.)
+        boot(fresh);
+      }
     } catch (err) {
       if (!painted) {
         $('loading').style.display = 'none';
