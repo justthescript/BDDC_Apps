@@ -346,11 +346,13 @@ function renderPets() {
     .filter(function (p) { return !q || (p.Name + ' ' + p.Breed).toLowerCase().indexOf(q) > -1; }).sort(byName);
   var counts = { active: D.pets.filter(function (p) { return p.Status !== 'Archived'; }).length, archived: D.pets.filter(function (p) { return p.Status === 'Archived'; }).length };
   var h = '<div class="toolbar"><input class="search" id="q" type="search" placeholder="Search pets…" value="' + esc(view.q) + '">' +
-    '<div class="seg"><button data-f="active" class="' + (arch ? '' : 'on') + '">In care (' + counts.active + ')</button><button data-f="archived" class="' + (arch ? 'on' : '') + '">Archived (' + counts.archived + ')</button></div>' +
+    '<div class="seg"><button data-f="active" class="' + (arch ? '' : 'on') + '">In care (' + counts.active + ')</button><button data-f="archived" class="' + (arch ? 'on' : '') + '">Not in care (' + counts.archived + ')</button></div>' +
     '<button class="btn ghost sm" id="addPet">+ Add pet</button></div>';
+  if (arch) h += '<p style="margin:-4px 0 12px;color:var(--muted);font-size:.9rem">Adopted, transferred and archived pets. Open one and tap <b>Activate for medical care</b> if it still needs vet work.</p>';
   h += '<div class="list">' + (list.length ? list.map(function (p) {
     var st = petStatus(p), od = st.filter(function (s) { return s.state === 'overdue'; }).length, so = st.filter(function (s) { return s.state === 'soon'; }).length;
     var chips = arch ? '<span class="chip arch">' + esc(p.ArchivedReason || 'Archived') + '</span>' :
+      (p.InCare === 'No' ? '<span class="chip arch">' + esc(p.SourceStatus || 'Out of care') + ' · kept active</span>' : '') +
       (od ? '<span class="chip overdue">' + od + ' overdue</span>' : '') + (so ? '<span class="chip soon">' + so + ' due soon</span>' : '') +
       (p.Altered !== 'Yes' ? '<span class="chip none">Not altered</span>' : '') + (!od && !so && p.Altered === 'Yes' ? '<span class="chip ok">Up to date</span>' : '');
     return '<button class="item" type="button" data-pet="' + esc(p.PetKey) + '"><div class="main"><div class="name">' + esc(p.Name) + '</div>' +
@@ -366,16 +368,19 @@ function renderPets() {
 function renderPet(p) {
   var st = petStatus(p), hist = petRecords(p.PetKey), arch = p.Status === 'Archived';
   var src = String(p.SourceStatus || '').toLowerCase();
-  var outOfCare = !arch && /adopted|deceased|transferred/.test(src);
+  var keptActive = !arch && p.InCare === 'No';
+  var byPawlytics = arch && p.ArchivedBy === 'Pawlytics';
   var h = '<p style="margin:0 0 10px"><a href="#" id="backLink">‹ All pets</a></p><div class="pet-head"><h2>' + esc(p.Name) + '</h2>' +
     '<div class="meta">' + esc([p.Species === 'cat' ? 'Cat' : p.Species === 'other' ? 'Other' : 'Dog', p.Breed, p.Sex, p.DOB ? age(p.DOB) + ' (born ' + pretty(p.DOB) + ')' : '', p.Weight].filter(String).join(' · ')) + '</div></div>';
-  if (arch) h += '<div class="banner arch"><span>📦 Archived: <b>' + esc(p.ArchivedReason) + '</b>' + (p.ArchivedDate ? ' on ' + esc(pretty(p.ArchivedDate)) : '') + (p.ArchivedBy ? ' by ' + esc(p.ArchivedBy) : '') + '</span><button class="btn ghost sm" id="restore">Restore to in care</button></div>';
-  if (outOfCare) h += '<div class="banner warn"><span>Pawlytics shows <b>' + esc(p.SourceStatus) + '</b>. Archive if they\'re out of our care.</span><button class="btn sm" id="archive2">Archive</button></div>';
+  var activateLabel = p.InCare === 'No' ? 'Activate for medical care' : 'Restore to in care';
+  if (byPawlytics) h += '<div class="banner arch"><span>Not in our care. Pawlytics status: <b>' + esc(p.SourceStatus || p.ArchivedReason) + '</b></span><button class="btn pink sm" id="restore">' + activateLabel + '</button></div>';
+  else if (arch) h += '<div class="banner arch"><span>📦 Archived: <b>' + esc(p.ArchivedReason) + '</b>' + (p.ArchivedDate ? ' on ' + esc(pretty(p.ArchivedDate)) : '') + (p.ArchivedBy ? ' by ' + esc(p.ArchivedBy) : '') + '</span><button class="btn ghost sm" id="restore">' + activateLabel + '</button></div>';
+  if (keptActive) h += '<div class="banner warn"><span>Pawlytics shows <b>' + esc(p.SourceStatus || 'out of care') + '</b>. Kept active for medical care; archive when their care is finished.</span><button class="btn sm" id="archive2">Archive</button></div>';
   if (p.Notes) h += '<div class="card notes" style="margin-top:12px">' + esc(p.Notes) + '</div>';
   var pttItems = pttKeys(p, st);
   h += '<div class="actions"><button class="btn pink" id="logBtn">+ Log treatment</button>' +
     (pttItems.length && !arch ? '<a class="btn ghost" style="text-decoration:none" href="' + esc(pttLink(p, pttItems)) + '">Permission to Treat for due items</a>' : '') +
-    '<button class="btn ghost" id="editPet">Edit</button>' + (arch ? '' : '<button class="btn danger" id="archive">Archive</button>') + '</div>';
+    '<button class="btn ghost" id="editPet">Edit</button>' + (arch || keptActive ? '' : '<button class="btn danger" id="archive">Archive</button>') + '</div>';
   h += '<div class="grid">' + st.map(function (s) {
     var r = s.rec, d = r ? 'Last: ' + pretty(r.DateGiven) + (r.Product ? ' · ' + r.Product : '') + (r.Clinic ? ' · ' + r.Clinic : '') : 'Tap to log';
     if (s.type === 'Spay/Neuter' && !r) d = p.Altered === 'Yes' ? 'From Pawlytics' : 'Tap to log the surgery';
@@ -394,7 +399,10 @@ function renderPet(p) {
   $('editPet').onclick = function () { petForm(p); };
   if ($('archive')) $('archive').onclick = function () { archiveForm(p); };
   if ($('archive2')) $('archive2').onclick = function () { archiveForm(p, /adopted/.test(src) ? 'Adopted' : /deceased/.test(src) ? 'Deceased' : 'Transferred'); };
-  if ($('restore')) $('restore').onclick = function () { post('restorePet', { petKey: p.PetKey }, p.Name + ' is back in care').catch(fail); };
+  if ($('restore')) $('restore').onclick = function () {
+    view.petFilter = 'active';
+    post('restorePet', { petKey: p.PetKey }, p.InCare === 'No' ? p.Name + ' activated for medical care' : p.Name + ' is back in care').catch(fail);
+  };
   app.querySelectorAll('[data-log]').forEach(function (b) { b.onclick = function () { recordForm({ petKeys: [p.PetKey], type: b.dataset.log }); }; });
   app.querySelectorAll('[data-edit]').forEach(function (b) { b.onclick = function () { recordForm({ record: D.records.find(function (r) { return r.RecordID === b.dataset.edit; }) }); }; });
   app.querySelectorAll('[data-del]').forEach(function (b) {
