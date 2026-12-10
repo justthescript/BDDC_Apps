@@ -1,0 +1,627 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Medical Tracker — Big Dogs Don't Cry</title>
+  <meta name="robots" content="noindex">
+  <link rel="icon" href="https://static.wixstatic.com/media/4cb683_05e0caab333f4a7fbbe32afe00aa585d~mv2.jpg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Zilla+Slab:wght@500;600;700&family=Source+Sans+3:wght@400;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root{
+      --ink:#3F3B3A; --pink:#EA3C85; --pink-deep:#C22B6E; --blush:#FDEDF4;
+      --paper:#FAF7F5; --card:#FFFFFF; --line:#E7E0DC; --muted:#8A8280;
+      --red:#C0392B; --red-bg:#FDECEA; --amber:#A86200; --amber-bg:#FFF4E0;
+      --green:#2E7D4F; --green-bg:#E8F5EC; --grey-bg:#F1EEEC;
+    }
+    *{box-sizing:border-box}
+    body{margin:0;color:var(--ink);font-family:'Source Sans 3',system-ui,sans-serif;font-size:16px;line-height:1.45;background:var(--paper);}
+    button,input,select,textarea{font:inherit;color:inherit}
+    a{color:var(--pink-deep)}
+    .top{background:var(--ink);color:#fff;padding:14px 16px 0;position:sticky;top:0;z-index:20;box-shadow:0 2px 10px rgba(0,0,0,.15)}
+    .top-row{max-width:860px;margin:0 auto;display:flex;align-items:center;gap:12px}
+    .top img{width:42px;height:42px;border-radius:50%;border:2px solid var(--pink);background:#fff;object-fit:cover}
+    .top h1{font-family:'Zilla Slab',serif;font-size:1.35rem;margin:0;line-height:1.1}
+    .top .back{color:#D9D3D0;font-size:.8rem;text-decoration:none;display:block}
+    .top .who{margin-left:auto;background:none;border:1px solid #6b6564;color:#E9E4E2;border-radius:999px;padding:4px 12px;font-size:.8rem;cursor:pointer;white-space:nowrap;max-width:40%;overflow:hidden;text-overflow:ellipsis}
+    .tabs{max-width:860px;margin:10px auto 0;display:flex;gap:4px}
+    .tabs button{flex:1;background:none;border:0;color:#CFC8C6;padding:10px 6px 12px;font-weight:600;cursor:pointer;border-bottom:3px solid transparent}
+    .tabs button.on{color:#fff;border-bottom-color:var(--pink)}
+    .tabs .count{display:inline-block;min-width:20px;padding:0 6px;margin-left:4px;border-radius:999px;background:var(--red);color:#fff;font-size:.75rem;line-height:20px}
+    main{max-width:860px;margin:0 auto;padding:16px 14px 110px}
+    .stats{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-bottom:18px}
+    @media(min-width:640px){.stats{grid-template-columns:repeat(4,1fr)}}
+    .stat{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px;cursor:pointer;text-align:left}
+    .stat b{display:block;font-family:'Zilla Slab',serif;font-size:1.9rem;line-height:1}
+    .stat span{color:var(--muted);font-size:.85rem}
+    .stat.red b{color:var(--red)} .stat.amber b{color:var(--amber)}
+    h2.sec{font-family:'Zilla Slab',serif;font-size:1.2rem;margin:22px 0 8px;display:flex;align-items:center;gap:8px}
+    h2.sec small{font-family:'Source Sans 3',sans-serif;font-weight:400;color:var(--muted);font-size:.85rem}
+    .list{background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden}
+    .item{display:flex;align-items:center;gap:12px;padding:12px 14px;border-bottom:1px solid var(--line);cursor:pointer;background:none;border-left:0;border-right:0;border-top:0;width:100%;text-align:left}
+    .item:last-child{border-bottom:0}
+    .item:hover{background:#FCFAF9}
+    .item .main{flex:1;min-width:0}
+    .item .name{font-weight:700}
+    .item .sub{color:var(--muted);font-size:.88rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+    .chev{color:var(--muted);font-size:1.3rem}
+    .chip{display:inline-block;padding:2px 9px;border-radius:999px;font-size:.78rem;font-weight:600;white-space:nowrap}
+    .chip.overdue{background:var(--red-bg);color:var(--red)} .chip.soon{background:var(--amber-bg);color:var(--amber)}
+    .chip.ok{background:var(--green-bg);color:var(--green)} .chip.none{background:var(--grey-bg);color:var(--muted)}
+    .chip.arch{background:var(--grey-bg);color:var(--ink)}
+    .chips{display:flex;gap:6px;flex-wrap:wrap;margin-top:4px}
+    .empty{padding:18px;color:var(--muted);text-align:center}
+    .toolbar{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+    .search{flex:1;min-width:180px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:#fff}
+    .seg{display:inline-flex;border:1px solid var(--line);border-radius:999px;overflow:hidden;background:#fff}
+    .seg button{border:0;background:none;padding:8px 14px;font-weight:600;cursor:pointer}
+    .seg button.on{background:var(--ink);color:#fff}
+    .btn{border:0;border-radius:999px;padding:10px 18px;font-weight:700;cursor:pointer;background:var(--ink);color:#fff}
+    .btn.pink{background:var(--pink)} .btn.pink:hover{background:var(--pink-deep)}
+    .btn.ghost{background:#fff;color:var(--ink);border:1px solid var(--line)}
+    .btn.danger{background:#fff;color:var(--red);border:1px solid #F0C9C4}
+    .btn:disabled{opacity:.5;cursor:not-allowed}
+    .btn.sm{padding:6px 12px;font-size:.85rem}
+    .fab{position:fixed;right:16px;bottom:18px;z-index:15;box-shadow:0 6px 18px rgba(234,60,133,.35)}
+    .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px}
+    .pet-head h2{font-family:'Zilla Slab',serif;font-size:1.6rem;margin:0}
+    .pet-head .meta{color:var(--muted);margin-top:2px}
+    .banner{border-radius:12px;padding:10px 14px;margin:12px 0;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+    .banner.arch{background:var(--grey-bg)} .banner.warn{background:var(--amber-bg);color:#6b4100}
+    .banner .btn{margin-left:auto}
+    .actions{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0}
+    .grid{display:grid;grid-template-columns:1fr;gap:10px}
+    @media(min-width:560px){.grid{grid-template-columns:1fr 1fr}}
+    .stat-card{background:var(--card);border:1px solid var(--line);border-left:5px solid var(--line);border-radius:12px;padding:10px 12px;cursor:pointer;text-align:left;width:100%}
+    .stat-card.overdue{border-left-color:var(--red)} .stat-card.soon{border-left-color:#F0A020}
+    .stat-card.ok{border-left-color:#3DAA6A} .stat-card.none{border-left-color:#CFC8C6}
+    .stat-card .t{font-weight:700;display:flex;justify-content:space-between;gap:8px;align-items:center}
+    .stat-card .d{color:var(--muted);font-size:.86rem;margin-top:2px}
+    .hist .item{cursor:default}
+    .hist .tools{display:flex;gap:4px}
+    .icon-btn{border:0;background:none;cursor:pointer;color:var(--muted);padding:6px;border-radius:8px;font-size:.85rem;font-weight:600}
+    .icon-btn:hover{background:var(--grey-bg);color:var(--ink)}
+    .notes{white-space:pre-wrap;margin-top:6px;font-size:.92rem}
+    /* modal */
+    .overlay{position:fixed;inset:0;background:rgba(46,43,42,.55);z-index:50;display:flex;align-items:flex-end;justify-content:center}
+    @media(min-width:640px){.overlay{align-items:center}}
+    .modal{background:#fff;width:100%;max-width:560px;max-height:92vh;overflow:auto;border-radius:18px 18px 0 0;padding:18px 18px 22px}
+    @media(min-width:640px){.modal{border-radius:18px}}
+    .modal h3{font-family:'Zilla Slab',serif;font-size:1.3rem;margin:0 0 12px}
+    .field{margin-bottom:12px}
+    .field label{display:block;font-size:.78rem;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);margin-bottom:4px}
+    .field input,.field select,.field textarea{width:100%;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:#fff}
+    .field textarea{min-height:70px;resize:vertical}
+    .row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+    .quick{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
+    .quick button{border:1px solid var(--line);background:#fff;border-radius:999px;padding:4px 10px;font-size:.82rem;cursor:pointer}
+    .quick button:hover{border-color:var(--pink)}
+    .pick{border:1px solid var(--line);border-radius:10px;max-height:240px;overflow:auto}
+    .pick label{display:flex;align-items:center;gap:10px;padding:8px 12px;border-bottom:1px solid var(--line);cursor:pointer;font-size:.95rem;text-transform:none;letter-spacing:0;color:var(--ink);font-weight:400;margin:0}
+    .pick label:last-child{border-bottom:0}
+    .pick input{width:18px;height:18px;accent-color:var(--pink)}
+    .modal-actions{display:flex;gap:10px;justify-content:flex-end;margin-top:16px}
+    .err{color:var(--red);font-size:.9rem;margin-top:6px}
+    .toast{position:fixed;left:50%;bottom:84px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:10px 18px;border-radius:999px;z-index:60;font-weight:600;box-shadow:0 6px 18px rgba(0,0,0,.2)}
+    .state{text-align:center;padding:60px 20px;color:var(--muted)}
+    .state h2{font-family:'Zilla Slab',serif;color:var(--ink)}
+    .hidden{display:none!important}
+  </style>
+</head>
+<body>
+  <header class="top">
+    <div class="top-row">
+      <img src="https://static.wixstatic.com/media/4cb683_05e0caab333f4a7fbbe32afe00aa585d~mv2.jpg" alt="">
+      <div>
+        <a class="back" href="/">‹ Board Tools</a>
+        <h1>Medical Tracker</h1>
+      </div>
+      <button class="who" id="whoBtn" type="button" title="Change your name">Set your name</button>
+    </div>
+    <nav class="tabs" id="tabs">
+      <button type="button" data-view="due" class="on">Due<span class="count hidden" id="dueCount"></span></button>
+      <button type="button" data-view="pets">Pets</button>
+    </nav>
+  </header>
+
+  <main id="app"><div class="state"><h2>Loading…</h2><p>Fetching pets and records.</p></div></main>
+  <button class="btn pink fab hidden" id="fab" type="button">+ Log treatment</button>
+
+<script>
+// Apps Script web app /exec URL (Deploy > Manage deployments)
+var API_URL = 'PASTE_MEDICAL_TRACKER_EXEC_URL_HERE';
+
+/* ---------- What can be logged ---------- */
+// months = default time until next due (0 = no next due). ptt = Permission to Treat checkbox key.
+var TYPES = [
+  { key: 'Rabies', species: ['dog', 'cat', 'other'], months: 12, ptt: { dog: 'rabies', cat: 'rabies' } },
+  { key: 'DAPP', label: 'DAPP (distemper/parvo)', species: ['dog'], months: 12, ptt: { dog: 'dapp' } },
+  { key: 'FVRCP', species: ['cat'], months: 12, ptt: { cat: 'fvrcp' } },
+  { key: 'Lepto', species: ['dog'], months: 12, ptt: { dog: 'lepto' } },
+  { key: 'Bordetella', species: ['dog'], months: 12 },
+  { key: 'Heartworm Test', species: ['dog'], months: 12, ptt: { dog: 'heartworm' } },
+  { key: 'FeLV/FIV Test', species: ['cat'], months: 0, ptt: { cat: 'felvFivHw' } },
+  { key: 'Heartworm Prevention', species: ['dog', 'cat', 'other'], months: 1,
+    products: { dog: ['NexGard Plus', 'Heartgard', 'Simparica Trio', 'Credellio Quattro', 'Other'], cat: ['NexGard Combo', 'Other'], other: ['Other'] } },
+  { key: 'Spay/Neuter', species: ['dog', 'cat', 'other'], months: 0 },
+  { key: 'Dewormer', species: ['dog', 'cat', 'other'], months: 0, ptt: { dog: 'dewormer' } },
+  { key: 'Fecal Test', species: ['dog', 'cat', 'other'], months: 12, ptt: { dog: 'fecal', cat: 'fecal' } },
+  { key: 'Microchip', species: ['dog', 'cat', 'other'], months: 0, ptt: { dog: 'microchip', cat: 'microchip' } },
+  { key: 'Other', species: ['dog', 'cat', 'other'], months: 0 }
+];
+var PREVENTION_PTT = { 'NexGard Plus': 'nexgardPlus', 'Heartgard': 'heartgard', 'Simparica Trio': 'simparicaTrio',
+  'Credellio Quattro': 'credellioQuattro', 'NexGard Combo': 'nexgardCombo' };
+// Always shown on a pet's page, even before anything is logged
+var CORE = {
+  dog: ['Rabies', 'DAPP', 'Lepto', 'Heartworm Test', 'Heartworm Prevention', 'Spay/Neuter'],
+  cat: ['Rabies', 'FVRCP', 'FeLV/FIV Test', 'Heartworm Prevention', 'Spay/Neuter'],
+  other: ['Rabies', 'Spay/Neuter']
+};
+var SOON_DAYS = 30;
+
+/* ---------- State ---------- */
+var D = null;                       // { today, pets, records, clinics, archiveReasons }
+var view = { name: 'due', petKey: null, petFilter: 'active', q: '' };
+var $ = function (id) { return document.getElementById(id); };
+var app = $('app');
+
+function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+function typeDef(key) { return TYPES.find(function (t) { return t.key === key; }) || { key: key, species: [], months: 0 }; }
+function typeLabel(key) { var t = typeDef(key); return t.label || t.key; }
+function pet(key) { return D.pets.find(function (p) { return p.PetKey === key; }); }
+function petRecords(key) {
+  return D.records.filter(function (r) { return r.PetKey === key; })
+    .sort(function (a, b) { return a.DateGiven < b.DateGiven ? 1 : a.DateGiven > b.DateGiven ? -1 : 0; });
+}
+
+/* ---------- Dates ---------- */
+function addDays(iso, n) { var d = new Date(iso + 'T00:00:00Z'); d.setUTCDate(d.getUTCDate() + n); return d.toISOString().slice(0, 10); }
+function addMonths(iso, n) {
+  var d = new Date(iso + 'T00:00:00Z'), day = d.getUTCDate();
+  d.setUTCDate(1); d.setUTCMonth(d.getUTCMonth() + n);
+  var last = new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth() + 1, 0)).getUTCDate();
+  d.setUTCDate(Math.min(day, last));
+  return d.toISOString().slice(0, 10);
+}
+function daysBetween(a, b) { return Math.round((new Date(b + 'T00:00:00Z') - new Date(a + 'T00:00:00Z')) / 86400000); }
+function pretty(iso) {
+  if (!iso) return '';
+  var d = new Date(iso + 'T00:00:00Z');
+  return isNaN(d) ? iso : d.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric', timeZone: 'UTC' });
+}
+function relative(iso) {
+  var n = daysBetween(D.today, iso);
+  if (n === 0) return 'due today';
+  if (n < 0) return (-n) + ' day' + (n === -1 ? '' : 's') + ' overdue';
+  return 'due in ' + n + ' day' + (n === 1 ? '' : 's');
+}
+function age(dob) {
+  if (!dob) return '';
+  var m = Math.floor(daysBetween(dob, D.today) / 30.44);
+  if (m < 0) return '';
+  return m < 24 ? m + ' mo' : Math.floor(m / 12) + ' yr';
+}
+
+/* ---------- Status ---------- */
+function stateFor(nextDue) {
+  if (!nextDue) return 'ok';
+  if (nextDue < D.today) return 'overdue';
+  if (nextDue <= addDays(D.today, SOON_DAYS)) return 'soon';
+  return 'ok';
+}
+// Latest record per type, plus its state
+function petStatus(p) {
+  var latest = {};
+  petRecords(p.PetKey).forEach(function (r) { if (!latest[r.Type]) latest[r.Type] = r; });
+  var keys = (CORE[p.Species] || CORE.dog).slice();
+  Object.keys(latest).forEach(function (k) { if (keys.indexOf(k) < 0) keys.push(k); });
+  return keys.map(function (k) {
+    var r = latest[k];
+    if (k === 'Spay/Neuter') {
+      var done = p.Altered === 'Yes';
+      return { type: k, rec: r, state: done ? 'ok' : 'none', label: done ? ('Done' + (p.AlteredDate ? ' ' + pretty(p.AlteredDate) : '')) : 'Not yet' };
+    }
+    if (!r) return { type: k, state: 'none', label: 'Not recorded' };
+    var st = stateFor(r.NextDue);
+    return { type: k, rec: r, state: st, label: r.NextDue ? (st === 'ok' ? 'Next ' + pretty(r.NextDue) : relative(r.NextDue)) : 'Given ' + pretty(r.DateGiven) };
+  });
+}
+function dueList() {
+  var out = [];
+  D.pets.forEach(function (p) {
+    if (p.Status !== 'Active') return;
+    petStatus(p).forEach(function (s) {
+      if (s.rec && s.type !== 'Spay/Neuter' && (s.state === 'overdue' || s.state === 'soon')) out.push({ pet: p, s: s });
+    });
+  });
+  return out.sort(function (a, b) { return a.s.rec.NextDue < b.s.rec.NextDue ? -1 : a.s.rec.NextDue > b.s.rec.NextDue ? 1 : 0; });
+}
+
+/* ---------- API ---------- */
+function apiReady() { return API_URL.indexOf('PASTE_') !== 0; }
+function load() {
+  if (!apiReady()) {
+    app.innerHTML = '<div class="state"><h2>Almost ready</h2><p>The Medical Tracker isn\'t connected to its Google Sheet yet. Paste the Apps Script /exec URL into API_URL in medical/index.html.</p></div>';
+    return;
+  }
+  fetch(API_URL).then(function (r) { return r.json(); }).then(function (res) {
+    if (!res.ok) throw new Error(res.error);
+    D = res.data; render();
+  }).catch(function (e) {
+    app.innerHTML = '<div class="state"><h2>Couldn\'t load the tracker</h2><p>' + esc(e.message) + '</p><p><button class="btn" onclick="location.reload()">Try again</button></p></div>';
+  });
+}
+function post(action, payload, okMsg) {
+  return ensureName().then(function (user) {
+    busy(true);
+    var body = Object.assign({ action: action, user: user }, payload);
+    return fetch(API_URL, { method: 'POST', body: JSON.stringify(body) })   // text/plain: no CORS preflight
+      .then(function (r) { return r.json(); })
+      .then(function (res) {
+        busy(false);
+        if (!res.ok) throw new Error(res.error);
+        D = res.data; render(); if (okMsg) toast(okMsg);
+        return res;
+      }, function (e) { busy(false); throw e; });
+  });
+}
+
+/* ---------- Name (for the history log) ---------- */
+function getName() { try { return localStorage.getItem('bddcMedName') || ''; } catch (e) { return window._bddcName || ''; } }
+function setName(n) { try { localStorage.setItem('bddcMedName', n); } catch (e) { window._bddcName = n; } $('whoBtn').textContent = n || 'Set your name'; }
+function ensureName(force) {
+  var n = getName();
+  if (n && !force) return Promise.resolve(n);
+  return new Promise(function (resolve, reject) {
+    modal('<h3>Who\'s updating records?</h3><p style="margin:0 0 12px;color:var(--muted)">Your name goes in the change history so the team knows who logged what.</p>' +
+      '<div class="field"><label for="nm">Your name</label><input id="nm" autocomplete="name" value="' + esc(n) + '"></div><div class="err hidden" id="nmErr">Please enter your name.</div>' +
+      '<div class="modal-actions"><button class="btn ghost" data-close>Cancel</button><button class="btn pink" id="nmSave">Continue</button></div>',
+      function (m) {
+        m.querySelector('#nm').focus();
+        m.querySelector('#nmSave').onclick = function () {
+          var v = m.querySelector('#nm').value.trim();
+          if (!v) { m.querySelector('#nmErr').classList.remove('hidden'); return; }
+          setName(v); closeModal(true); resolve(v);
+        };
+      }, function () { reject(new Error('cancelled')); });
+  });
+}
+$('whoBtn').onclick = function () { ensureName(true).catch(function () {}); };
+
+/* ---------- Rendering ---------- */
+function setView(name, petKey) {
+  view.name = name; view.petKey = petKey || null;
+  document.querySelectorAll('#tabs button').forEach(function (b) { b.classList.toggle('on', b.dataset.view === (name === 'pet' ? 'pets' : name)); });
+  render(); window.scrollTo(0, 0);
+}
+$('tabs').onclick = function (e) { var b = e.target.closest('button'); if (b) setView(b.dataset.view); };
+
+function render() {
+  if (!D) return;
+  var due = dueList(), overdue = due.filter(function (x) { return x.s.state === 'overdue'; }).length;
+  $('dueCount').textContent = overdue; $('dueCount').classList.toggle('hidden', !overdue);
+  $('fab').classList.remove('hidden');
+  if (view.name === 'pet' && pet(view.petKey)) renderPet(pet(view.petKey));
+  else if (view.name === 'pets') renderPets();
+  else renderDue(due);
+}
+
+function itemRow(p, right, sub) {
+  return '<button class="item" type="button" data-pet="' + esc(p.PetKey) + '"><div class="main"><div class="name">' + esc(p.Name) + '</div>' +
+    '<div class="sub">' + sub + '</div></div>' + right + '<span class="chev">›</span></button>';
+}
+
+function renderDue(due) {
+  var active = D.pets.filter(function (p) { return p.Status === 'Active'; });
+  var overdue = due.filter(function (x) { return x.s.state === 'overdue'; });
+  var soon = due.filter(function (x) { return x.s.state === 'soon'; });
+  var notAltered = active.filter(function (p) { return p.Altered !== 'Yes'; }).sort(byName);
+  var noRecords = active.filter(function (p) { return !D.records.some(function (r) { return r.PetKey === p.PetKey; }); });
+  var dueRow = function (x) {
+    var r = x.s.rec;
+    return itemRow(x.pet, '<span class="chip ' + x.s.state + '">' + esc(relative(r.NextDue)) + '</span>',
+      esc(typeLabel(r.Type) + (r.Product ? ' · ' + r.Product : '')) + ' · ' + esc(pretty(r.NextDue)));
+  };
+  var h = '<div class="stats">' +
+    '<button class="stat red" data-jump="secOverdue"><b>' + overdue.length + '</b><span>Overdue</span></button>' +
+    '<button class="stat amber" data-jump="secSoon"><b>' + soon.length + '</b><span>Due in ' + SOON_DAYS + ' days</span></button>' +
+    '<button class="stat" data-jump="secAltered"><b>' + notAltered.length + '</b><span>Not spayed/neutered</span></button>' +
+    '<button class="stat" data-goto="pets"><b>' + active.length + '</b><span>Pets in care</span></button></div>';
+  h += '<h2 class="sec" id="secOverdue">Overdue</h2><div class="list">' + (overdue.length ? overdue.map(dueRow).join('') : '<div class="empty">Nothing overdue. 🎉</div>') + '</div>';
+  h += '<h2 class="sec" id="secSoon">Due in the next ' + SOON_DAYS + ' days</h2><div class="list">' + (soon.length ? soon.map(dueRow).join('') : '<div class="empty">Nothing due soon.</div>') + '</div>';
+  h += '<h2 class="sec" id="secAltered">Not yet spayed/neutered <small>' + notAltered.length + '</small></h2><div class="list">' +
+    (notAltered.length ? notAltered.map(function (p) { return itemRow(p, '', esc([p.Breed, p.Sex, age(p.DOB)].filter(String).join(' · '))); }).join('') : '<div class="empty">Everyone is spayed/neutered.</div>') + '</div>';
+  if (noRecords.length) h += '<p style="color:var(--muted);font-size:.9rem;margin-top:18px">' + noRecords.length + ' pet' + (noRecords.length === 1 ? ' has' : 's have') +
+    ' no medical records yet. Log their last vaccines and prevention so due dates show up here.</p>';
+  app.innerHTML = h;
+}
+
+function byName(a, b) { return a.Name.localeCompare(b.Name); }
+
+function renderPets() {
+  var arch = view.petFilter === 'archived';
+  var q = view.q.toLowerCase();
+  var list = D.pets.filter(function (p) { return (p.Status === 'Archived') === arch; })
+    .filter(function (p) { return !q || (p.Name + ' ' + p.Breed).toLowerCase().indexOf(q) > -1; }).sort(byName);
+  var counts = { active: D.pets.filter(function (p) { return p.Status !== 'Archived'; }).length, archived: D.pets.filter(function (p) { return p.Status === 'Archived'; }).length };
+  var h = '<div class="toolbar"><input class="search" id="q" type="search" placeholder="Search pets…" value="' + esc(view.q) + '">' +
+    '<div class="seg"><button data-f="active" class="' + (arch ? '' : 'on') + '">In care (' + counts.active + ')</button><button data-f="archived" class="' + (arch ? 'on' : '') + '">Archived (' + counts.archived + ')</button></div>' +
+    '<button class="btn ghost sm" id="addPet">+ Add pet</button></div>';
+  h += '<div class="list">' + (list.length ? list.map(function (p) {
+    var st = petStatus(p), od = st.filter(function (s) { return s.state === 'overdue'; }).length, so = st.filter(function (s) { return s.state === 'soon'; }).length;
+    var chips = arch ? '<span class="chip arch">' + esc(p.ArchivedReason || 'Archived') + '</span>' :
+      (od ? '<span class="chip overdue">' + od + ' overdue</span>' : '') + (so ? '<span class="chip soon">' + so + ' due soon</span>' : '') +
+      (p.Altered !== 'Yes' ? '<span class="chip none">Not altered</span>' : '') + (!od && !so && p.Altered === 'Yes' ? '<span class="chip ok">Up to date</span>' : '');
+    return '<button class="item" type="button" data-pet="' + esc(p.PetKey) + '"><div class="main"><div class="name">' + esc(p.Name) + '</div>' +
+      '<div class="sub">' + esc([p.Breed, p.Sex, age(p.DOB)].filter(String).join(' · ')) + '</div><div class="chips">' + chips + '</div></div><span class="chev">›</span></button>';
+  }).join('') : '<div class="empty">' + (q ? 'No pets match "' + esc(view.q) + '".' : arch ? 'No archived pets.' : 'No pets yet.') + '</div>') + '</div>';
+  app.innerHTML = h;
+  var qi = $('q');
+  qi.oninput = function () { view.q = qi.value; var pos = qi.selectionStart; renderPets(); var n = $('q'); n.focus(); n.setSelectionRange(pos, pos); };
+  app.querySelectorAll('.seg button').forEach(function (b) { b.onclick = function () { view.petFilter = b.dataset.f; renderPets(); }; });
+  $('addPet').onclick = function () { petForm(null); };
+}
+
+function renderPet(p) {
+  var st = petStatus(p), hist = petRecords(p.PetKey), arch = p.Status === 'Archived';
+  var src = String(p.SourceStatus || '').toLowerCase();
+  var outOfCare = !arch && /adopted|deceased|transferred/.test(src);
+  var h = '<p style="margin:0 0 10px"><a href="#" id="backLink">‹ All pets</a></p><div class="pet-head"><h2>' + esc(p.Name) + '</h2>' +
+    '<div class="meta">' + esc([p.Species === 'cat' ? 'Cat' : p.Species === 'other' ? 'Other' : 'Dog', p.Breed, p.Sex, p.DOB ? age(p.DOB) + ' (born ' + pretty(p.DOB) + ')' : '', p.Weight].filter(String).join(' · ')) + '</div></div>';
+  if (arch) h += '<div class="banner arch"><span>📦 Archived: <b>' + esc(p.ArchivedReason) + '</b>' + (p.ArchivedDate ? ' on ' + esc(pretty(p.ArchivedDate)) : '') + (p.ArchivedBy ? ' by ' + esc(p.ArchivedBy) : '') + '</span><button class="btn ghost sm" id="restore">Restore to in care</button></div>';
+  if (outOfCare) h += '<div class="banner warn"><span>Pawlytics shows <b>' + esc(p.SourceStatus) + '</b>. Archive if they\'re out of our care.</span><button class="btn sm" id="archive2">Archive</button></div>';
+  if (p.Notes) h += '<div class="card notes" style="margin-top:12px">' + esc(p.Notes) + '</div>';
+  var pttItems = pttKeys(p, st);
+  h += '<div class="actions"><button class="btn pink" id="logBtn">+ Log treatment</button>' +
+    (pttItems.length && !arch ? '<a class="btn ghost" style="text-decoration:none" href="' + esc(pttLink(p, pttItems)) + '">Permission to Treat for due items</a>' : '') +
+    '<button class="btn ghost" id="editPet">Edit</button>' + (arch ? '' : '<button class="btn danger" id="archive">Archive</button>') + '</div>';
+  h += '<div class="grid">' + st.map(function (s) {
+    var r = s.rec, d = r ? 'Last: ' + pretty(r.DateGiven) + (r.Product ? ' · ' + r.Product : '') + (r.Clinic ? ' · ' + r.Clinic : '') : 'Tap to log';
+    if (s.type === 'Spay/Neuter' && !r) d = p.Altered === 'Yes' ? 'From Pawlytics' : 'Tap to log the surgery';
+    return '<button class="stat-card ' + s.state + '" type="button" data-log="' + esc(s.type) + '"><div class="t"><span>' + esc(typeLabel(s.type)) + '</span><span class="chip ' + s.state + '">' + esc(s.label) + '</span></div><div class="d">' + esc(d) + '</div></button>';
+  }).join('') + '</div>';
+  h += '<h2 class="sec">History <small>' + hist.length + ' record' + (hist.length === 1 ? '' : 's') + '</small></h2><div class="list hist">' +
+    (hist.length ? hist.map(function (r) {
+      return '<div class="item"><div class="main"><div class="name">' + esc(typeLabel(r.Type)) + (r.Product ? ' · ' + esc(r.Product) : '') + '</div>' +
+        '<div class="sub">' + esc(pretty(r.DateGiven)) + (r.NextDue ? ' → next ' + esc(pretty(r.NextDue)) : '') + (r.Clinic ? ' · ' + esc(r.Clinic) : '') + (r.EnteredBy ? ' · by ' + esc(r.EnteredBy) : '') + '</div>' +
+        (r.Notes ? '<div class="notes">' + esc(r.Notes) + '</div>' : '') + '</div>' +
+        '<div class="tools"><button class="icon-btn" data-edit="' + esc(r.RecordID) + '">Edit</button><button class="icon-btn" data-del="' + esc(r.RecordID) + '">Remove</button></div></div>';
+    }).join('') : '<div class="empty">No records yet.</div>') + '</div>';
+  app.innerHTML = h;
+  $('backLink').onclick = function (e) { e.preventDefault(); setView('pets'); };
+  $('logBtn').onclick = function () { recordForm({ petKeys: [p.PetKey] }); };
+  $('editPet').onclick = function () { petForm(p); };
+  if ($('archive')) $('archive').onclick = function () { archiveForm(p); };
+  if ($('archive2')) $('archive2').onclick = function () { archiveForm(p, /adopted/.test(src) ? 'Adopted' : /deceased/.test(src) ? 'Deceased' : 'Transferred'); };
+  if ($('restore')) $('restore').onclick = function () { post('restorePet', { petKey: p.PetKey }, p.Name + ' is back in care').catch(fail); };
+  app.querySelectorAll('[data-log]').forEach(function (b) { b.onclick = function () { recordForm({ petKeys: [p.PetKey], type: b.dataset.log }); }; });
+  app.querySelectorAll('[data-edit]').forEach(function (b) { b.onclick = function () { recordForm({ record: D.records.find(function (r) { return r.RecordID === b.dataset.edit; }) }); }; });
+  app.querySelectorAll('[data-del]').forEach(function (b) {
+    b.onclick = function () {
+      var r = D.records.find(function (x) { return x.RecordID === b.dataset.del; });
+      confirmBox('Remove this record?', typeLabel(r.Type) + ' on ' + pretty(r.DateGiven) + ' will be hidden. It stays in the Google Sheet and the change history.', 'Remove',
+        function () { post('deleteRecord', { recordId: r.RecordID }, 'Record removed').catch(fail); });
+    };
+  });
+}
+
+// Clicks on any pet row / stat tile
+app.addEventListener('click', function (e) {
+  var row = e.target.closest('[data-pet]');
+  if (row) { setView('pet', row.dataset.pet); return; }
+  var j = e.target.closest('[data-jump]');
+  if (j) { var t = $(j.dataset.jump); if (t) t.scrollIntoView({ behavior: 'smooth', block: 'start' }); return; }
+  var g = e.target.closest('[data-goto]');
+  if (g) setView(g.dataset.goto);
+});
+
+/* ---------- Permission to Treat hand-off ---------- */
+function pttKeys(p, st) {
+  var keys = [];
+  st.forEach(function (s) {
+    if (s.type === 'Spay/Neuter') {
+      if (s.state === 'none') keys.push(p.Species === 'cat' && /^f/i.test(p.Sex) ? 'spay' : 'neuter');
+      return;
+    }
+    if (!s.rec || (s.state !== 'overdue' && s.state !== 'soon')) return;
+    var k = s.type === 'Heartworm Prevention' ? PREVENTION_PTT[s.rec.Product] : (typeDef(s.type).ptt || {})[p.Species];
+    if (k && keys.indexOf(k) < 0) keys.push(k);
+  });
+  return keys;
+}
+function pttLink(p, keys) {
+  return '/permission-to-treat/?pet=' + encodeURIComponent(p.Name) + '&species=' + encodeURIComponent(p.Species === 'cat' ? 'cat' : 'dog') + '&items=' + encodeURIComponent(keys.join(','));
+}
+
+/* ---------- Modals ---------- */
+var closeCb = null;
+function modal(html, onOpen, onCancel) {
+  closeModal(true);
+  var o = document.createElement('div');
+  o.className = 'overlay'; o.id = 'overlay';
+  o.innerHTML = '<div class="modal" role="dialog" aria-modal="true">' + html + '</div>';
+  document.body.appendChild(o);
+  closeCb = onCancel || null;
+  o.addEventListener('click', function (e) { if (e.target === o || e.target.closest('[data-close]')) closeModal(); });
+  if (onOpen) onOpen(o.querySelector('.modal'));
+}
+function closeModal(silent) {
+  var o = $('overlay'); if (!o) return;
+  o.remove();
+  var cb = closeCb; closeCb = null;
+  if (!silent && cb) cb();
+}
+document.addEventListener('keydown', function (e) { if (e.key === 'Escape') closeModal(); });
+function confirmBox(title, text, okLabel, onOk) {
+  modal('<h3>' + esc(title) + '</h3><p style="margin:0;color:var(--muted)">' + esc(text) + '</p><div class="modal-actions"><button class="btn ghost" data-close>Cancel</button><button class="btn pink" id="okBtn">' + esc(okLabel) + '</button></div>',
+    function (m) { m.querySelector('#okBtn').onclick = function () { closeModal(true); onOk(); }; });
+}
+function fail(e) { if (e && e.message !== 'cancelled') toast('⚠ ' + e.message, 5000); }
+function toast(msg, ms) {
+  var t = document.createElement('div'); t.className = 'toast'; t.textContent = msg;
+  document.body.appendChild(t); setTimeout(function () { t.remove(); }, ms || 2500);
+}
+function busy(on) {
+  document.querySelectorAll('.modal .btn.pink, .modal-actions .btn').forEach(function (b) { b.disabled = on; });
+  if (on) toast('Saving…', 1200);
+}
+
+/* Log / edit a treatment. opts: { petKeys:[], type, record } */
+function recordForm(opts) {
+  var editing = opts.record || null;
+  var bulk = !editing && !(opts.petKeys && opts.petKeys.length === 1);
+  var single = editing ? pet(editing.PetKey) : (!bulk ? pet(opts.petKeys[0]) : null);
+  var species = single ? (single.Species || 'dog') : null;
+  var types = TYPES.filter(function (t) { return !species || t.species.indexOf(species) > -1; });
+  var r = editing || { Type: opts.type || '', Product: '', DateGiven: D.today, NextDue: '', Clinic: '', Notes: '' };
+  var title = editing ? 'Edit record' : bulk ? 'Log for multiple pets' : 'Log treatment for ' + single.Name;
+
+  var h = '<h3>' + esc(title) + '</h3>';
+  if (bulk) {
+    h += '<div class="field"><label>Pets</label><input class="search" id="pq" placeholder="Filter pets…" style="width:100%;margin-bottom:6px">' +
+      '<div class="quick" style="margin:0 0 6px"><button type="button" id="pAll">Select all shown</button><button type="button" id="pNone">Clear</button><span id="pCount" style="color:var(--muted);font-size:.85rem;align-self:center"></span></div>' +
+      '<div class="pick" id="pick"></div></div>';
+  }
+  h += '<div class="field"><label for="fType">What was given</label><select id="fType"><option value="">Choose…</option>' +
+    types.map(function (t) { return '<option value="' + esc(t.key) + '"' + (t.key === r.Type ? ' selected' : '') + '>' + esc(t.label || t.key) + '</option>'; }).join('') + '</select></div>' +
+    '<div class="field hidden" id="prodWrap"><label for="fProd">Product</label><select id="fProd"></select><input id="fProdOther" class="hidden" placeholder="Product name" style="margin-top:6px"></div>' +
+    '<div class="row2"><div class="field"><label for="fDate">Date given</label><input type="date" id="fDate" value="' + esc(r.DateGiven) + '"></div>' +
+    '<div class="field"><label for="fNext">Next due</label><input type="date" id="fNext" value="' + esc(r.NextDue) + '"></div></div>' +
+    '<div class="quick" id="quick"><span style="font-size:.8rem;color:var(--muted);align-self:center">Next due:</span>' +
+    '<button type="button" data-add="d21">+3 weeks</button><button type="button" data-add="m1">+1 month</button><button type="button" data-add="m12">+1 year</button><button type="button" data-add="m36">+3 years</button><button type="button" data-add="none">None</button></div>' +
+    '<div class="field" style="margin-top:12px"><label for="fClinic">Clinic / given by</label><input id="fClinic" list="clinics" value="' + esc(r.Clinic) + '" placeholder="e.g. Banfield Merrillville, or foster at home">' +
+    '<datalist id="clinics">' + D.clinics.map(function (c) { return '<option value="' + esc(c) + '">'; }).join('') + '</datalist></div>' +
+    '<div class="field"><label for="fNotes">Notes</label><textarea id="fNotes" placeholder="Lot number, reaction, dose, etc.">' + esc(r.Notes) + '</textarea></div>' +
+    '<div class="err hidden" id="fErr"></div>' +
+    '<div class="modal-actions"><button class="btn ghost" data-close>Cancel</button><button class="btn pink" id="fSave">' + (editing ? 'Save changes' : 'Save') + '</button></div>';
+
+  modal(h, function (m) {
+    var q = function (s) { return m.querySelector(s); };
+    var nextTouched = !!editing;
+    var selected = {};
+    if (bulk) {
+      (opts.petKeys || []).forEach(function (k) { selected[k] = true; });
+      var drawPick = function () {
+        var f = q('#pq').value.toLowerCase();
+        var list = D.pets.filter(function (p) { return p.Status === 'Active' && (!f || (p.Name + ' ' + p.Breed).toLowerCase().indexOf(f) > -1); }).sort(byName);
+        q('#pick').innerHTML = list.map(function (p) {
+          return '<label><input type="checkbox" value="' + esc(p.PetKey) + '"' + (selected[p.PetKey] ? ' checked' : '') + '><span><b>' + esc(p.Name) + '</b> <span style="color:var(--muted)">' + esc(p.Breed) + '</span></span></label>';
+        }).join('') || '<div class="empty">No pets match.</div>';
+        q('#pCount').textContent = Object.keys(selected).length + ' selected';
+      };
+      q('#pick').addEventListener('change', function (e) { if (e.target.checked) selected[e.target.value] = true; else delete selected[e.target.value]; q('#pCount').textContent = Object.keys(selected).length + ' selected'; });
+      q('#pq').oninput = drawPick;
+      q('#pAll').onclick = function () { m.querySelectorAll('#pick input').forEach(function (c) { selected[c.value] = true; }); drawPick(); };
+      q('#pNone').onclick = function () { selected = {}; drawPick(); };
+      drawPick();
+    }
+    var drawProducts = function () {
+      var t = typeDef(q('#fType').value);
+      var list = t.products ? (species ? t.products[species] : Array.from(new Set([].concat(t.products.dog, t.products.cat)))) : null;
+      q('#prodWrap').classList.toggle('hidden', !list);
+      if (!list) return;
+      var cur = editing && editing.Type === t.key ? editing.Product : '';
+      var known = list.indexOf(cur) > -1;
+      q('#fProd').innerHTML = '<option value="">Choose…</option>' + list.map(function (pName) { return '<option' + ((known && pName === cur) || (!known && cur && pName === 'Other') ? ' selected' : '') + '>' + esc(pName) + '</option>'; }).join('');
+      q('#fProdOther').value = !known ? cur : '';
+      q('#fProdOther').classList.toggle('hidden', q('#fProd').value !== 'Other');
+    };
+    var autoNext = function () {
+      if (nextTouched) return;
+      var t = typeDef(q('#fType').value), d = q('#fDate').value;
+      q('#fNext').value = t.months && d ? addMonths(d, t.months) : '';
+    };
+    q('#fType').onchange = function () { drawProducts(); autoNext(); };
+    q('#fProd').onchange = function () { q('#fProdOther').classList.toggle('hidden', q('#fProd').value !== 'Other'); };
+    q('#fDate').onchange = autoNext;
+    q('#fNext').onchange = function () { nextTouched = true; };
+    q('#quick').onclick = function (e) {
+      var b = e.target.closest('[data-add]'); if (!b) return;
+      var d = q('#fDate').value || D.today, a = b.dataset.add;
+      q('#fNext').value = a === 'none' ? '' : a[0] === 'd' ? addDays(d, +a.slice(1)) : addMonths(d, +a.slice(1));
+      nextTouched = true;
+    };
+    drawProducts(); autoNext();
+
+    q('#fSave').onclick = function () {
+      var err = q('#fErr'), show = function (msg) { err.textContent = msg; err.classList.remove('hidden'); };
+      var type = q('#fType').value, prod = '';
+      if (!q('#prodWrap').classList.contains('hidden')) prod = q('#fProd').value === 'Other' ? q('#fProdOther').value.trim() : q('#fProd').value;
+      var rec = { Type: type, Product: prod, DateGiven: q('#fDate').value, NextDue: q('#fNext').value, Clinic: q('#fClinic').value.trim(), Notes: q('#fNotes').value.trim() };
+      var keys = editing ? [editing.PetKey] : bulk ? Object.keys(selected) : opts.petKeys;
+      if (!keys.length) return show('Choose at least one pet.');
+      if (!type) return show('Choose what was given.');
+      if (!rec.DateGiven) return show('Enter the date it was given.');
+      if (rec.DateGiven > D.today) return show('The date given can\'t be in the future.');
+      if (rec.NextDue && rec.NextDue < rec.DateGiven) return show('Next due must be after the date given.');
+      err.classList.add('hidden');
+      var done = function () { closeModal(true); };
+      var p = editing
+        ? post('updateRecord', { recordId: editing.RecordID, record: rec }, 'Record updated')
+        : post('addRecords', { petKeys: keys, record: rec }, keys.length > 1 ? 'Logged for ' + keys.length + ' pets' : 'Saved');
+      p.then(done).catch(function (e) { if (e.message !== 'cancelled') show(e.message); });
+    };
+  });
+}
+
+function archiveForm(p, preset) {
+  var reasons = D.archiveReasons || ['Adopted', 'Transferred', 'Returned to owner', 'Deceased', 'Other'];
+  modal('<h3>Archive ' + esc(p.Name) + '</h3><p style="margin:0 0 12px;color:var(--muted)">Archived pets leave the due lists and reminders. Their history is kept, and you can restore them any time.</p>' +
+    '<div class="row2"><div class="field"><label for="aReason">Reason</label><select id="aReason">' + reasons.map(function (r) { return '<option' + (r === preset ? ' selected' : '') + '>' + esc(r) + '</option>'; }).join('') + '</select></div>' +
+    '<div class="field"><label for="aDate">Date</label><input type="date" id="aDate" value="' + esc(D.today) + '"></div></div>' +
+    '<div class="modal-actions"><button class="btn ghost" data-close>Cancel</button><button class="btn pink" id="aSave">Archive</button></div>',
+    function (m) {
+      m.querySelector('#aSave').onclick = function () {
+        post('archivePet', { petKey: p.PetKey, reason: m.querySelector('#aReason').value, date: m.querySelector('#aDate').value }, p.Name + ' archived')
+          .then(function () { closeModal(true); }).catch(fail);
+      };
+    });
+}
+
+function petForm(p) {
+  var isNew = !p, manual = isNew || p.Source === 'Manual';
+  p = p || { Name: '', Species: 'dog', Breed: '', Sex: '', DOB: '', Weight: '', Altered: 'No', AlteredDate: '', Notes: '' };
+  var dis = manual ? '' : ' disabled';
+  var h = '<h3>' + (isNew ? 'Add a pet' : 'Edit ' + esc(p.Name)) + '</h3>' +
+    (manual ? '' : '<p style="margin:0 0 12px;color:var(--muted);font-size:.9rem">Name, breed and other details come from Pawlytics (Data Notes). Change them there.</p>') +
+    '<div class="field"><label for="eName">Name</label><input id="eName" value="' + esc(p.Name) + '"' + dis + '></div>' +
+    '<div class="row2"><div class="field"><label for="eSpecies">Species</label><select id="eSpecies"' + dis + '>' +
+    ['dog', 'cat', 'other'].map(function (s) { return '<option value="' + s + '"' + (p.Species === s ? ' selected' : '') + '>' + s.charAt(0).toUpperCase() + s.slice(1) + '</option>'; }).join('') + '</select></div>' +
+    '<div class="field"><label for="eSex">Sex</label><select id="eSex"' + dis + '><option value=""></option>' + ['Male', 'Female'].map(function (s) { return '<option' + (p.Sex === s ? ' selected' : '') + '>' + s + '</option>'; }).join('') + '</select></div></div>' +
+    '<div class="field"><label for="eBreed">Breed</label><input id="eBreed" value="' + esc(p.Breed) + '"' + dis + '></div>' +
+    '<div class="row2"><div class="field"><label for="eDob">Date of birth</label><input type="date" id="eDob" value="' + esc(p.DOB) + '"' + dis + '></div>' +
+    '<div class="field"><label for="eWeight">Weight</label><input id="eWeight" value="' + esc(p.Weight) + '" placeholder="e.g. 85 lbs"' + dis + '></div></div>' +
+    '<div class="row2"><div class="field"><label for="eAlt">Spayed/neutered</label><select id="eAlt"><option' + (p.Altered === 'Yes' ? ' selected' : '') + '>Yes</option><option' + (p.Altered !== 'Yes' ? ' selected' : '') + '>No</option></select></div>' +
+    '<div class="field"><label for="eAltDate">Surgery date</label><input type="date" id="eAltDate" value="' + esc(p.AlteredDate) + '"></div></div>' +
+    '<div class="field"><label for="eNotes">Medical notes</label><textarea id="eNotes" placeholder="Allergies, conditions, ongoing meds…">' + esc(p.Notes) + '</textarea></div>' +
+    '<div class="err hidden" id="eErr"></div><div class="modal-actions"><button class="btn ghost" data-close>Cancel</button><button class="btn pink" id="eSave">' + (isNew ? 'Add pet' : 'Save') + '</button></div>';
+  modal(h, function (m) {
+    var q = function (s) { return m.querySelector(s); };
+    q('#eSave').onclick = function () {
+      var data = { Altered: q('#eAlt').value, AlteredDate: q('#eAltDate').value, Notes: q('#eNotes').value.trim() };
+      if (manual) Object.assign(data, { Name: q('#eName').value.trim(), Species: q('#eSpecies').value, Sex: q('#eSex').value, Breed: q('#eBreed').value.trim(), DOB: q('#eDob').value, Weight: q('#eWeight').value.trim() });
+      if (manual && !data.Name) { q('#eErr').textContent = 'Name is required.'; q('#eErr').classList.remove('hidden'); return; }
+      var pr = isNew ? post('addPet', { pet: data }, data.Name + ' added') : post('updatePet', { petKey: p.PetKey, pet: data }, 'Saved');
+      pr.then(function (res) { closeModal(true); if (isNew && res.petKey) setView('pet', res.petKey); })
+        .catch(function (e) { if (e.message !== 'cancelled') { q('#eErr').textContent = e.message; q('#eErr').classList.remove('hidden'); } });
+    };
+  });
+}
+
+$('fab').onclick = function () {
+  if (view.name === 'pet' && view.petKey) recordForm({ petKeys: [view.petKey] });
+  else recordForm({ petKeys: [] });
+};
+
+// Ask for the user's name before a form opens, so the name prompt never replaces a half-filled form
+function withName(fn) { return function () { var a = arguments; ensureName().then(function () { fn.apply(null, a); }).catch(fail); }; }
+recordForm = withName(recordForm);
+archiveForm = withName(archiveForm);
+petForm = withName(petForm);
+
+setName(getName());
+load();
+</script>
+</body>
+</html>

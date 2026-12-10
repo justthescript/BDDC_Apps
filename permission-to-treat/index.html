@@ -311,6 +311,31 @@ async function buildPermissionPdf(data, templateB64) {
     $('petCount').style.color = '#b3261e';
     $('petCount').textContent = 'Error: ' + text;
   }
+  // Opened from the Medical Tracker: ?pet=Name&species=dog&items=rabies,dapp preselects the pet and services
+  function applyLinkParams() {
+    var params = new URLSearchParams(location.search);
+    var name = (params.get('pet') || '').trim();
+    if (!name) return;
+    var matches = function () {
+      return pets.filter(function (p) {
+        return p.name.toLowerCase() === name.toLowerCase() && (!p.adopted || $('showAdopted').checked);
+      });
+    };
+    if (!matches().length && pets.some(function (p) { return p.adopted && p.name.toLowerCase() === name.toLowerCase(); })) {
+      $('showAdopted').checked = true;
+    }
+    $('petSearch').value = name;
+    renderOptions(name);
+    var m = matches();
+    if (m.length === 1) { $('pet').value = m[0].id; fillPet(); }
+    var sp = params.get('species');
+    if (sp === 'dog' || sp === 'cat') setSpecies(sp);
+    (params.get('items') || '').split(',').forEach(function (key) {
+      var box = document.querySelector('#checks input[value="' + key.replace(/[^\w]/g, '') + '"]');
+      if (box) { box.checked = true; box.parentNode.classList.add('on'); }
+    });
+  }
+
   fetch(API_URL)
     .then(function (r) { return r.json(); })
     .then(function (res) {
@@ -319,6 +344,7 @@ async function buildPermissionPdf(data, templateB64) {
       $('date').value = res.today;
       $('pet').disabled = false; $('petSearch').disabled = false;
       renderOptions('');
+      applyLinkParams();
     })
     .catch(function (err) { showLoadError('Could not reach the pet list (' + err.message + '). Refresh to try again.'); });
 </script>
