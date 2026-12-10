@@ -18,8 +18,10 @@ const CONFIG = {
   SOURCE_SPREADSHEET_ID: '1KYAGmhyYgVpFKmpXmxEUd9kvqMnMKrz4p5TzKKG5VRU',
   SOURCE_SHEET_GID: 870199103,
   SOURCE_SHEET_NAME: 'Data Notes',
-  // New pets with these statuses are not imported (already out of our care)
-  IMPORT_SKIP_STATUSES: ['adopted', 'deceased', 'transferred'],
+  // Pawlytics statuses that mean "in our care". Pets with any other status (adopted, transferred, …)
+  // are kept out of the due lists unless someone activates them for medical care.
+  // Matching ignores case, spaces and underscores. Run logStatusCounts() to see the statuses in Data Notes.
+  IN_CARE_STATUSES: ['Adoptable', 'Needs Foster', 'Needing Foster', 'Medical Hold', 'Pending', 'Adoption Pending'],
   SYNC_EVERY_MINUTES: 10,
 
   // Leave blank to let setup() create a new spreadsheet, or paste an existing spreadsheet ID
@@ -37,7 +39,8 @@ const PROP_SS = 'TRACKER_SPREADSHEET_ID';
 
 const SHEETS = {
   Pets: ['PetKey', 'PawlyticsID', 'Name', 'Species', 'Breed', 'Sex', 'DOB', 'Weight', 'Altered', 'AlteredDate',
-         'Status', 'ArchivedReason', 'ArchivedDate', 'ArchivedBy', 'Source', 'SourceStatus', 'Notes', 'AddedAt', 'UpdatedAt'],
+         'Status', 'ArchivedReason', 'ArchivedDate', 'ArchivedBy', 'Source', 'SourceStatus', 'Notes', 'AddedAt', 'UpdatedAt',
+         'KeepActive', 'AlteredSource'],
   Records: ['RecordID', 'PetKey', 'Type', 'Product', 'DateGiven', 'NextDue', 'Clinic', 'Notes',
             'EnteredBy', 'EnteredAt', 'UpdatedAt', 'Deleted'],
   Log: ['Timestamp', 'User', 'Action', 'PetKey', 'RecordID', 'Details']
@@ -128,7 +131,7 @@ const ACTIONS = {
     appendRows_(recs, created);
 
     if (rec.Type === 'Spay/Neuter') {
-      keys.forEach(k => { petMap[k].Altered = 'Yes'; petMap[k].AlteredDate = rec.DateGiven; petMap[k].UpdatedAt = now; });
+      keys.forEach(k => { Object.assign(petMap[k], { Altered: 'Yes', AlteredDate: rec.DateGiven, AlteredSource: 'Tracker', UpdatedAt: now }); });
       writeAll_(pets);
     }
     log_(user, 'Added ' + rec.Type, keys.join(','), created.map(c => c.RecordID).join(','),
@@ -164,7 +167,7 @@ const ACTIONS = {
     if (!pet) throw new Error('Pet not found.');
     const reason = ARCHIVE_REASONS.includes(req.reason) ? req.reason : 'Other';
     const date = isIsoDate_(req.date) ? req.date : todayIso_();
-    Object.assign(pet, { Status: 'Archived', ArchivedReason: reason, ArchivedDate: date, ArchivedBy: user, UpdatedAt: nowStamp_() });
+    Object.assign(pet, { Status: 'Archived', ArchivedReason: reason, ArchivedDate: date, ArchivedBy: user, KeepActive: '', UpdatedAt: nowStamp_() });
     writeRow_(pets, pet);
     log_(user, 'Archived pet', pet.PetKey, '', reason + ' ' + date);
   },
@@ -173,9 +176,11 @@ const ACTIONS = {
     const pets = table_('Pets');
     const pet = pets.rows.find(p => p.PetKey === req.petKey);
     if (!pet) throw new Error('Pet not found.');
-    Object.assign(pet, { Status: 'Active', ArchivedReason: '', ArchivedDate: '', ArchivedBy: '', UpdatedAt: nowStamp_() });
+    // A pet Pawlytics shows as out of care (e.g. adopted but still needs care) stays active until archived again
+    const keep = pet.Source !== 'Manual' && !isInCare_(pet.SourceStatus);
+    Object.assign(pet, { Status: 'Active', ArchivedReason: '', ArchivedDate: '', ArchivedBy: '', KeepActive: keep ? 'Yes' : '', UpdatedAt: nowStamp_() });
     writeRow_(pets, pet);
-    log_(user, 'Restored pet', pet.PetKey, '', '');
+    log_(user, keep ? 'Activated for medical care' : 'Restored pet', pet.PetKey, '', pet.SourceStatus || '');
   },
 
   addPet(req, user) {
@@ -207,7 +212,11 @@ const ACTIONS = {
     fields.forEach(f => {
       if (!(f in p)) return;
       if (f === 'DOB' || f === 'AlteredDate') pet[f] = isIsoDate_(p[f]) ? p[f] : '';
-      else if (f === 'Altered') pet[f] = p[f] === 'Yes' ? 'Yes' : 'No';
+      else if (f === 'Altered') {
+        const v = p[f] === 'Yes' ? 'Yes' : 'No';
+        if (v !== pet.Altered) pet.AlteredSource = 'Tracker';
+        pet[f] = v;
+      }
       else if (f === 'Species') pet[f] = ['dog', 'cat', 'other'].includes(p[f]) ? p[f] : pet[f];
       else pet[f] = clean_(p[f]);
     });
@@ -220,7 +229,11 @@ const ACTIONS = {
 
 function getData_() {
   syncPets_(false);
-  const pets = table_('Pets').rows.map(strip_);
+  const pets = table_('Pets').rows.map(p => {
+    const o = strip_(p);
+    o.InCare = p.Source === 'Manual' || isInCare_(p.SourceStatus) ? 'Yes' : 'No';
+    return o;
+  });
   const records = table_('Records').rows.filter(r => r.Deleted !== 'Yes').map(strip_);
   const clinics = Array.from(new Set(records.map(r => r.Clinic).filter(String))).sort();
   return { today: todayIso_(), pets: pets, records: records, clinics: clinics, archiveReasons: ARCHIVE_REASONS };
@@ -228,7 +241,15 @@ function getData_() {
 
 /* =========================== Pet import =========================== */
 
-/** Adds new pets from Data Notes and refreshes basic info on imported ones. Returns # added. */
+/**
+ * Brings every Data Notes pet into the Pets tab and keeps it in step with Pawlytics:
+ *  - name, breed, sex, DOB, weight and status are refreshed
+ *  - spayed/neutered comes from Data Notes unless someone set it in the tracker
+ *  - pets whose status is not "in care" are archived (ArchivedBy = Pawlytics), unless someone
+ *    activated them for medical care (KeepActive); they come back when the status returns to in care
+ *  - pets someone archived by hand stay archived
+ * Returns the number of pets added.
+ */
 function syncPets_(force) {
   const cache = CacheService.getScriptCache();
   if (!force && cache.get('petsSynced')) return 0;
@@ -236,37 +257,64 @@ function syncPets_(force) {
   const src = readSource_();
   const pets = table_('Pets');
   const byKey = indexBy_(pets.rows, 'PetKey');
-  const skip = CONFIG.IMPORT_SKIP_STATUSES.map(s => s.toLowerCase());
-  const now = nowStamp_();
+  const now = nowStamp_(), today = todayIso_();
   const toAdd = [];
   let changed = false;
 
   src.forEach(s => {
     const key = 'P' + s.id;
+    const inCare = isInCare_(s.status);
     const ex = byKey[key];
-    if (ex) {
-      const upd = { Name: s.name, Species: s.species, Breed: s.breed, Sex: s.sex, DOB: s.dob, Weight: s.weight, SourceStatus: s.status };
-      let rowChanged = false;
-      Object.keys(upd).forEach(k => {
-        if (upd[k] && String(ex[k]) !== String(upd[k])) { ex[k] = upd[k]; rowChanged = true; }
-      });
-      if (s.altered && ex.Altered !== 'Yes') { ex.Altered = 'Yes'; rowChanged = true; }
-      if (rowChanged) { ex.UpdatedAt = now; changed = true; }
-    } else if (!skip.includes(s.status.toLowerCase())) {
+    if (!ex) {
       const pet = {
         PetKey: key, PawlyticsID: s.id, Name: s.name, Species: s.species, Breed: s.breed, Sex: s.sex,
-        DOB: s.dob, Weight: s.weight, Altered: s.altered ? 'Yes' : 'No', Status: 'Active',
-        Source: 'Data Notes', SourceStatus: s.status, AddedAt: now, UpdatedAt: now
+        DOB: s.dob, Weight: s.weight, Altered: s.altered ? 'Yes' : 'No', AlteredSource: 'Data Notes',
+        Status: inCare ? 'Active' : 'Archived', Source: 'Data Notes', SourceStatus: s.status, AddedAt: now, UpdatedAt: now
       };
+      if (!inCare) Object.assign(pet, { ArchivedReason: s.status || 'Not in care', ArchivedDate: today, ArchivedBy: 'Pawlytics' });
       toAdd.push(pet);
       byKey[key] = pet;
+      return;
     }
+
+    const before = JSON.stringify(ex);
+    const upd = { Name: s.name, Species: s.species, Breed: s.breed, Sex: s.sex, DOB: s.dob, Weight: s.weight, SourceStatus: s.status };
+    Object.keys(upd).forEach(k => { if (upd[k] && String(ex[k]) !== String(upd[k])) ex[k] = upd[k]; });
+
+    if (s.altered && ex.Altered !== 'Yes') Object.assign(ex, { Altered: 'Yes', AlteredSource: 'Data Notes' });
+    else if (!s.altered && ex.Altered === 'Yes' && ex.AlteredSource !== 'Tracker') Object.assign(ex, { Altered: 'No', AlteredDate: '' });
+
+    if (inCare) {
+      if (ex.Status === 'Archived' && ex.ArchivedBy === 'Pawlytics') {
+        Object.assign(ex, { Status: 'Active', ArchivedReason: '', ArchivedDate: '', ArchivedBy: '' });
+      }
+      if (ex.KeepActive) ex.KeepActive = '';
+    } else if (ex.Status === 'Active' && ex.KeepActive !== 'Yes') {
+      Object.assign(ex, { Status: 'Archived', ArchivedReason: s.status || 'Not in care', ArchivedDate: today, ArchivedBy: 'Pawlytics' });
+    } else if (ex.Status === 'Archived' && ex.ArchivedBy === 'Pawlytics' && ex.ArchivedReason !== (s.status || 'Not in care')) {
+      ex.ArchivedReason = s.status || 'Not in care';
+    }
+
+    if (JSON.stringify(ex) !== before) { ex.UpdatedAt = now; changed = true; }
   });
 
   if (changed) writeAll_(pets);
   if (toAdd.length) appendRows_(pets, toAdd);
   cache.put('petsSynced', '1', CONFIG.SYNC_EVERY_MINUTES * 60);
   return toAdd.length;
+}
+
+function normStatus_(s) { return String(s || '').toLowerCase().replace(/[^a-z]/g, ''); }
+function isInCare_(status) {
+  const n = normStatus_(status);
+  return !!n && CONFIG.IN_CARE_STATUSES.some(x => normStatus_(x) === n);
+}
+
+/** Run from the editor: how many Data Notes pets have each status, and which count as in care. */
+function logStatusCounts() {
+  const counts = {};
+  readSource_().forEach(s => { const k = s.status || '(blank)'; counts[k] = (counts[k] || 0) + 1; });
+  Object.keys(counts).sort().forEach(k => Logger.log((isInCare_(k) ? '[in care] ' : '[hidden]  ') + k + ': ' + counts[k]));
 }
 
 function readSource_() {
@@ -431,7 +479,7 @@ function setAltered_(petKey, date) {
   const pets = table_('Pets');
   const pet = pets.rows.find(p => p.PetKey === petKey);
   if (!pet) return;
-  pet.Altered = 'Yes'; pet.AlteredDate = date; pet.UpdatedAt = nowStamp_();
+  Object.assign(pet, { Altered: 'Yes', AlteredDate: date, AlteredSource: 'Tracker', UpdatedAt: nowStamp_() });
   writeRow_(pets, pet);
 }
 
