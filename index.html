@@ -1,161 +1,50 @@
-
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Board Member Application — Big Dogs Don't Cry</title>
+  <title>Board Tools — Big Dogs Don't Cry</title>
+  <meta name="robots" content="noindex">
   <link rel="icon" href="https://static.wixstatic.com/media/4cb683_05e0caab333f4a7fbbe32afe00aa585d~mv2.jpg">
   <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link href="https://fonts.googleapis.com/css2?family=Zilla+Slab:ital,wght@0,500;0,600;0,700;1,500&family=Source+Sans+3:wght@400;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Zilla+Slab:wght@500;600;700&family=Source+Sans+3:wght@400;600;700&display=swap" rel="stylesheet">
   <style>
     :root{
-      --ink:#3F3B3A; --ink-deep:#2E2B2A;
-      --pink:#EA3C85; --pink-deep:#C22B6E; --blush:#FDEDF4;
-      --paper:#FAF7F5; --card:#FFFFFF; --line:#E7E0DC;
-      --muted:#8A8280; --err:#C0392B;
+      --ink:#3F3B3A; --pink:#EA3C85; --pink-deep:#C22B6E; --blush:#FDEDF4;
+      --paper:#FAF7F5; --card:#FFFFFF; --line:#E7E0DC; --muted:#8A8280;
     }
     *{box-sizing:border-box}
-    body{
-      margin:0;color:var(--ink);
-      font-family:'Source Sans 3',system-ui,sans-serif;font-size:16px;line-height:1.55;
-      background-color:var(--paper);
-      background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240' viewBox='0 0 240 240'%3E%3Cg fill='%233F3B3A' fill-opacity='0.05'%3E%3Cg transform='translate(38 40) rotate(-18) scale(1.5)'%3E%3Cellipse cx='7' cy='7.5' rx='2' ry='2.7'/%3E%3Cellipse cx='12' cy='6' rx='2' ry='2.7'/%3E%3Cellipse cx='17' cy='7.5' rx='2' ry='2.7'/%3E%3Cpath d='M12 11c-3.4 0-6.4 2.6-6.4 5.5 0 1.9 1.5 3 3.2 3 1.2 0 2.1-.5 3.2-.5s2 .5 3.2.5c1.7 0 3.2-1.1 3.2-3C18.4 13.6 15.4 11 12 11z'/%3E%3C/g%3E%3Cg transform='translate(150 150) rotate(14) scale(1.5)'%3E%3Cellipse cx='7' cy='7.5' rx='2' ry='2.7'/%3E%3Cellipse cx='12' cy='6' rx='2' ry='2.7'/%3E%3Cellipse cx='17' cy='7.5' rx='2' ry='2.7'/%3E%3Cpath d='M12 11c-3.4 0-6.4 2.6-6.4 5.5 0 1.9 1.5 3 3.2 3 1.2 0 2.1-.5 3.2-.5s2 .5 3.2.5c1.7 0 3.2-1.1 3.2-3C18.4 13.6 15.4 11 12 11z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");
-    }
-
-    .masthead{background:var(--ink);color:#fff;padding:40px 20px 26px;text-align:center;position:relative;}
-    .masthead img{width:150px;height:150px;border-radius:50%;object-fit:cover;
-      border:4px solid var(--pink);background:#fff;display:block;margin:0 auto 18px;
-      box-shadow:0 6px 20px rgba(0,0,0,.35);}
-    .masthead h1{font-family:'Zilla Slab',serif;font-weight:700;
-      font-size:clamp(1.7rem,4.5vw,2.5rem);margin:0;letter-spacing:.3px;}
+    body{margin:0;color:var(--ink);font-family:'Source Sans 3',system-ui,sans-serif;font-size:16px;line-height:1.55;background:var(--paper);}
+    .masthead{background:var(--ink);color:#fff;padding:36px 20px 24px;text-align:center;}
+    .masthead img{width:130px;height:130px;border-radius:50%;object-fit:cover;border:4px solid var(--pink);
+      background:#fff;display:block;margin:0 auto 16px;box-shadow:0 6px 20px rgba(0,0,0,.35);}
+    .masthead h1{font-family:'Zilla Slab',serif;font-weight:700;font-size:clamp(1.7rem,4.5vw,2.5rem);margin:0;letter-spacing:.3px;}
     .masthead .rule{width:56px;height:4px;background:var(--pink);border-radius:2px;margin:14px auto 12px;}
     .masthead .org{font-size:.85rem;letter-spacing:.2em;text-transform:uppercase;color:#D9D3D0;}
     .masthead .org a{color:var(--pink);text-decoration:none;font-weight:600;}
     .roofline{display:block;width:100%;height:42px;margin-top:-1px;}
-
-    .wrap{max-width:760px;margin:0 auto;padding:10px 16px 64px;}
-    .intro{background:var(--card);border:1px solid var(--line);border-radius:18px;
-      padding:22px 26px;margin:16px 0 26px;white-space:pre-wrap;
-      border-left:6px solid var(--pink);
-      font-family:'Zilla Slab',serif;font-size:1.05rem;}
-
-    /* loading / load-error states */
-    .state{max-width:520px;margin:60px auto;text-align:center;}
-    .state .paw{width:38px;height:38px;fill:var(--pink);}
-    .state h2{font-family:'Zilla Slab',serif;font-weight:600;margin:12px 0 6px;}
-    .state p{color:var(--muted);margin:0 0 18px;}
-    .state button{font:inherit;font-weight:600;background:var(--ink);color:#fff;border:none;
-      border-radius:999px;padding:10px 28px;cursor:pointer;}
-    .state button:hover{background:var(--pink);}
-    @keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
-    .state.loading .paw{animation:bob 1s ease-in-out infinite;}
-
-    .sec{background:var(--card);border:1px solid var(--line);border-radius:18px;
-      margin:30px 0;padding:0 26px 12px;position:relative;
-      box-shadow:0 2px 10px rgba(63,59,58,.05);}
-    .sec[data-hidden="1"]{display:none;}
-    .tag{display:inline-flex;align-items:center;gap:10px;position:relative;top:-18px;margin-bottom:-4px;
-      background:var(--ink);color:#fff;border-radius:999px;padding:9px 22px 9px 14px;
-      font-family:'Zilla Slab',serif;font-weight:600;font-size:1.12rem;letter-spacing:.02em;
-      box-shadow:0 3px 8px rgba(63,59,58,.25);}
-    .tag::before{content:'';width:9px;height:9px;border-radius:50%;
-      background:var(--paper);box-shadow:inset 0 1px 2px rgba(0,0,0,.5);flex:none;}
-    .sec:nth-of-type(even) .tag{background:var(--pink);}
-    .sec-sub{color:var(--muted);margin:-2px 0 10px;white-space:pre-wrap;}
-
-    .sec.conditional{background:linear-gradient(180deg,#FFF7FB 0%,#fff 70%);border:2px dashed var(--pink);}
-    .sec.conditional .tag{background:var(--pink-deep);}
-    .sec.conditional .eyebrow{font-size:.72rem;letter-spacing:.18em;text-transform:uppercase;
-      color:var(--pink-deep);font-weight:700;margin:-8px 0 4px;}
-    @keyframes unlock{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
-    .sec.reveal{animation:unlock .35s ease;}
-
-    .q{padding:16px 2px 18px;border-bottom:2px dashed var(--line);}
-    .sec .q:last-child{border-bottom:none;}
-    .q .title{display:block;font-weight:600;font-size:1.03rem;margin-bottom:4px;}
-    .req{color:var(--pink);font-weight:700;margin-left:3px;}
-    .help{color:var(--muted);font-size:.9rem;margin:0 0 10px;white-space:pre-wrap;}
-    .q.invalid{background:#FFF5F3;border-left:4px solid var(--err);
-      margin:0 -14px;padding-left:16px;padding-right:12px;border-radius:8px;}
-    .err-msg{color:var(--err);font-size:.88rem;margin-top:8px;display:none;}
-    .q.invalid .err-msg{display:block;}
-    .in-head{display:flex;align-items:center;gap:10px;margin:20px 0 2px;}
-    .in-head h3{font-family:'Zilla Slab',serif;font-weight:600;font-size:1.15rem;margin:0;}
-    .paw{width:20px;height:20px;flex:none;fill:var(--pink);}
-
-    input[type=text],input[type=date],input[type=time],textarea,select{
-      width:100%;font:inherit;color:var(--ink);border:1.5px solid var(--line);
-      border-radius:10px;padding:10px 12px;background:#FDFBFA;}
-    textarea{min-height:110px;resize:vertical;}
-    input:focus,textarea:focus,select:focus{outline:none;border-color:var(--pink);
-      background:#fff;box-shadow:0 0 0 3px var(--blush);}
-
-    .opt{display:flex;align-items:flex-start;gap:10px;padding:9px 12px;margin:4px 0;
-      border-radius:10px;cursor:pointer;border:1.5px solid transparent;}
-    .opt:hover{background:var(--blush);}
-    .opt:has(input:checked){background:var(--blush);border-color:var(--pink);}
-    .opt input{accent-color:var(--pink);margin-top:4px;width:17px;height:17px;flex:none;}
-    .opt input:focus-visible{outline:2px solid var(--pink);outline-offset:2px;}
-    .other-row input[type=text]{margin:2px 0 4px 39px;width:calc(100% - 39px);}
-    .scale{display:flex;align-items:center;gap:6px;flex-wrap:wrap;}
-    .scale .lbl{color:var(--muted);font-size:.9rem;}
-    .scale .cell{text-align:center;padding:4px 6px;border-radius:8px;}
-    .scale .cell:has(input:checked){background:var(--blush);}
-    .scale .cell input{accent-color:var(--pink);display:block;margin:4px auto 0;}
-    .notice{color:var(--muted);font-style:italic;}
-    .decline-note{background:var(--blush);border-left:4px solid var(--pink);border-radius:10px;
-      padding:12px 16px;margin-top:10px;font-family:'Zilla Slab',serif;color:var(--ink-deep);}
-
-    .actions{margin-top:34px;text-align:center;}
-    button.submit{font-family:'Zilla Slab',serif;font-weight:600;font-size:1.18rem;letter-spacing:.03em;
-      background:var(--ink);color:#fff;border:none;border-radius:999px;
-      padding:15px 46px;cursor:pointer;display:inline-flex;align-items:center;gap:12px;
-      transition:background .15s ease,transform .15s ease,box-shadow .15s ease;
-      box-shadow:0 4px 14px rgba(63,59,58,.28);}
-    button.submit .paw{fill:#fff;width:22px;height:22px;}
-    button.submit:hover{background:var(--pink);transform:translateY(-2px);
-      box-shadow:0 8px 18px rgba(234,60,133,.35);}
-    button.submit:focus-visible{outline:3px solid var(--pink);outline-offset:3px;}
-    .banner{display:none;border-radius:14px;padding:16px 20px;margin:16px 0;font-weight:600;}
-    .banner.error{display:block;background:#FDECEA;color:var(--err);border:1px solid #F5C6C0;}
-
-    .thanks{display:none;background:var(--card);border:1px solid var(--line);
-      border-radius:18px;overflow:hidden;margin-top:20px;
-      box-shadow:0 4px 18px rgba(63,59,58,.08);}
-    .thanks-head{background:var(--ink);color:#fff;text-align:center;padding:34px 24px 26px;}
-    .thanks-head .heart{width:40px;height:40px;fill:var(--pink);display:block;margin:0 auto 10px;}
-    .thanks-head h2{font-family:'Zilla Slab',serif;font-weight:700;
-      font-size:clamp(1.4rem,3.5vw,1.9rem);margin:0;}
-    .thanks-body{padding:28px 34px 34px;font-size:1.02rem;}
-    .thanks-body p{margin:0 0 16px;}
-    .thanks-body strong{color:var(--pink-deep);}
-    .thanks-body .closing{font-family:'Zilla Slab',serif;font-style:italic;font-size:1.08rem;
-      border-left:4px solid var(--pink);padding:4px 0 4px 16px;margin-top:22px;color:var(--ink-deep);}
-    .paw-trail{display:flex;justify-content:center;gap:14px;margin:22px 0 0;}
-    .paw-trail .paw{width:16px;height:16px;opacity:.85;}
-    .paw-trail .paw:nth-child(even){transform:rotate(18deg) translateY(-4px);opacity:.55;}
-    .paw-trail .paw:nth-child(odd){transform:rotate(-14deg);}
-    .sync{color:var(--muted);font-size:.85rem;margin-top:18px;text-align:center;}
-    .sync.done{color:var(--pink);font-weight:600;}
-
-    footer{text-align:center;color:var(--muted);font-size:.85rem;padding:26px 12px 40px;}
-    footer a{color:var(--pink);text-decoration:none;font-weight:600;}
-    @media (max-width:560px){
-      .sec{padding:0 16px 10px;}
-      .thanks-body{padding:22px 20px 26px;}
-      .masthead img{width:120px;height:120px;}
-    }
-    @media (prefers-reduced-motion: reduce){
-      *{transition:none !important;animation:none !important;scroll-behavior:auto !important;}
-    }
+    .wrap{max-width:760px;margin:0 auto;padding:8px 16px 64px;}
+    .lead{text-align:center;color:var(--muted);margin:4px 0 26px;}
+    .group{font-family:'Zilla Slab',serif;font-weight:600;font-size:1.25rem;margin:28px 0 12px;}
+    .tools{display:grid;gap:14px;}
+    .tool{display:flex;align-items:center;gap:16px;background:var(--card);border:1px solid var(--line);
+      border-left:6px solid var(--pink);border-radius:16px;padding:18px 20px;text-decoration:none;color:inherit;
+      box-shadow:0 2px 10px rgba(63,59,58,.05);transition:transform .12s ease, box-shadow .12s ease, border-color .12s ease;}
+    .tool:hover,.tool:focus-visible{transform:translateY(-2px);box-shadow:0 8px 22px rgba(63,59,58,.12);border-color:var(--pink);outline:none;}
+    .icon{flex:0 0 48px;height:48px;border-radius:12px;background:var(--blush);display:grid;place-items:center;}
+    .icon svg{width:26px;height:26px;stroke:var(--pink-deep);fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;}
+    .tool h2{font-family:'Zilla Slab',serif;font-weight:600;font-size:1.2rem;line-height:1.25;margin:0;}
+    .tool p{margin:2px 0 0;color:var(--muted);font-size:.95rem;}
+    .arrow{margin-left:auto;color:var(--pink);font-size:1.4rem;font-weight:700;}
+    footer{text-align:center;color:var(--muted);font-size:.85rem;margin-top:40px;}
+    footer a{color:var(--pink-deep);}
+    @media (prefers-reduced-motion: reduce){.tool{transition:none}}
   </style>
 </head>
 <body>
   <header class="masthead">
     <img src="https://static.wixstatic.com/media/4cb683_05e0caab333f4a7fbbe32afe00aa585d~mv2.jpg" alt="Big Dogs Don't Cry logo">
-    <h1 id="form-title">Board Member Application</h1>
+    <h1>Board Tools</h1>
     <div class="rule" aria-hidden="true"></div>
     <div class="org"><a href="https://www.bigdogsdontcry.com">Big Dogs Don't Cry</a></div>
   </header>
@@ -164,400 +53,28 @@
   </svg>
 
   <main class="wrap">
-    <div id="loading" class="state loading">
-      <svg class="paw" viewBox="0 0 24 24" aria-hidden="true"><use href="#paw"/></svg>
-      <h2>Fetching the application…</h2>
-      <p>Just a moment.</p>
+    <p class="lead">Everything the board needs, in one place. Bookmark this page.</p>
+
+    <!-- To add a tool: copy an <a class="tool"> block and change the link, icon, title and description. -->
+    <h2 class="group">Animal care</h2>
+    <div class="tools">
+      <a class="tool" href="/permission-to-treat/">
+        <span class="icon"><svg viewBox="0 0 24 24"><path d="M9 3h6v4h4v6h-4v4H9v-4H5V7h4z"/></svg></span>
+        <span><h2>Permission to Treat</h2><p>Pick a pet, check the authorized services, and download the vet form.</p></span>
+        <span class="arrow" aria-hidden="true">›</span>
+      </a>
     </div>
 
-    <div id="load-error" class="state" style="display:none">
-      <svg class="paw" viewBox="0 0 24 24" aria-hidden="true"><use href="#paw"/></svg>
-      <h2>We couldn't load the application</h2>
-      <p id="load-error-msg">Please check your connection and try again.</p>
-      <button type="button" onclick="location.reload()">Try again</button>
+    <h2 class="group">Board</h2>
+    <div class="tools">
+      <a class="tool" href="/apply/">
+        <span class="icon"><svg viewBox="0 0 24 24"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h4"/></svg></span>
+        <span><h2>Board Member Application</h2><p>Application for prospective board members. Share this link with candidates.</p></span>
+        <span class="arrow" aria-hidden="true">›</span>
+      </a>
     </div>
 
-    <div id="intro" class="intro" hidden></div>
-    <form id="app-form" novalidate style="display:none">
-      <div id="sections"></div>
-      <div id="banner" class="banner"></div>
-      <div class="actions">
-        <button type="submit" class="submit" id="submit-btn">
-          <svg class="paw" viewBox="0 0 24 24" aria-hidden="true"><use href="#paw"/></svg>
-          Submit Application
-        </button>
-      </div>
-    </form>
-
-    <div id="thanks" class="thanks">
-      <div class="thanks-head">
-        <svg class="heart" viewBox="0 0 24 24" aria-hidden="true">
-          <path d="M12 6.2 C10.4 2.8 4.6 3.6 4.6 8 c0 4 5 7.4 7.4 9.6 C14.4 15.4 19.4 12 19.4 8 c0-4.4-5.8-5.2-7.4-1.8 z"/>
-        </svg>
-        <h2>Thank You for Your Application!</h2>
-      </div>
-      <div class="thanks-body">
-        <p>Thank you for your interest in serving on the <strong>Big Dogs Don't Cry Rescue</strong> Board of Directors.</p>
-        <p>We truly appreciate your willingness to volunteer your time, experience, and passion to help us continue saving dogs in need. Your application has been received and will be carefully reviewed by our leadership team.</p>
-        <p>If your background and experience align with our current board needs, we will contact you to discuss the next steps. We appreciate your patience throughout the review process.</p>
-        <p class="closing">Thank you again for your commitment to making a difference. Together, we can give more dogs the second chance they deserve.</p>
-        <div class="paw-trail" aria-hidden="true">
-          <svg class="paw" viewBox="0 0 24 24"><use href="#paw"/></svg>
-          <svg class="paw" viewBox="0 0 24 24"><use href="#paw"/></svg>
-          <svg class="paw" viewBox="0 0 24 24"><use href="#paw"/></svg>
-          <svg class="paw" viewBox="0 0 24 24"><use href="#paw"/></svg>
-          <svg class="paw" viewBox="0 0 24 24"><use href="#paw"/></svg>
-        </div>
-        <p class="sync" id="sync-note">Finishing up in the background…</p>
-      </div>
-    </div>
+    <footer>Questions or a tool you'd like added? Contact the tech team.</footer>
   </main>
-
-  <footer>Big Dogs Don't Cry &middot; Merrillville, Indiana &middot; <a href="https://www.bigdogsdontcry.com">bigdogsdontcry.com</a> &middot; <span style="opacity:.5" id="ver">v3</span></footer>
-
-  <svg width="0" height="0" style="position:absolute">
-    <defs>
-      <g id="paw">
-        <ellipse cx="7" cy="7.5" rx="2" ry="2.7"/><ellipse cx="12" cy="6" rx="2" ry="2.7"/>
-        <ellipse cx="17" cy="7.5" rx="2" ry="2.7"/>
-        <path d="M12 11c-3.4 0-6.4 2.6-6.4 5.5 0 1.9 1.5 3 3.2 3 1.2 0 2.1-.5 3.2-.5s2 .5 3.2.5c1.7 0 3.2-1.1 3.2-3C18.4 13.6 15.4 11 12 11z"/>
-      </g>
-    </defs>
-  </svg>
-
-<script>
-  /* ================================================================
-   * CONFIG — paste your Apps Script web app /exec URL here
-   * ================================================================ */
-  const API_URL = 'https://script.google.com/macros/s/AKfycbxdo4phKjrM-Tl-Ceh55jE7o2mTRx-Xw4HX9U-cfGVrg4xsqVyI3jQuZDnaQn96HV1_fg/exec';
-
-  const CACHE_KEY = 'bddc-board-app-structure';
-  const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-  const norm = s => String(s || '').replace(/\s+/g, ' ').trim().toLowerCase();
-
-  let FORM = null, CONDITIONS = [];
-  const $ = id => document.getElementById(id);
-
-  /* ---------- validation rules (matched against question titles) ---------- */
-  const FIELD_RULES = {
-    phone: { match: t => /phone/i.test(t), numeric: true, maxlen: 10,
-             test: v => /^\d{10}$/.test(v),
-             msg: 'Please enter a 10-digit phone number (numbers only).' },
-    zip:   { match: t => /zip/i.test(t), numeric: true, maxlen: 5,
-             test: v => /^\d{5}$/.test(v),
-             msg: 'Please enter a 5-digit ZIP code (numbers only).' },
-    email: { match: t => /e-?mail/i.test(t),
-             test: v => v === '' || v.indexOf('@') > 0,
-             msg: 'Please enter a valid email address (must contain @).' }
-  };
-  function ruleFor(title) {
-    for (const k in FIELD_RULES) if (FIELD_RULES[k].match(title)) return k;
-    return null;
-  }
-
-  // Blank Commit to Purge Cache
-
-  // Checkbox questions where EVERY box must be checked
-  const mustCheckAll = t =>
-    /you agree to the following responsibilities|confirm your understanding of our board structure/i.test(t);
-  const CHECK_ALL_MSG = 'Please check every box to continue.';
-
-  // Selecting this answer shows a gentle notice under the question
-  const SOFT_DECLINE = {
-    question: 'Do you agree to fulfill these expectations to the best of your ability?',
-    answer: 'No',
-    message: 'We appreciate your submission, however with limited board positions we must choose the applicant that can provide the animals with the time needed to be successful.'
-  };
-
-  /* ---------- load structure (cached for instant paint, then revalidated) ---------- */
-  async function fetchStructure() {
-    const res = await fetch(API_URL, { method: 'GET', cache: 'no-store' });
-    const data = await res.json();
-    if (!data.ok) throw new Error(data.error || 'API returned an error');
-    return data;
-  }
-
-  /** Has the applicant entered anything yet? */
-  function formIsUntouched() {
-    const filled = [...document.querySelectorAll('#app-form input[type=text],#app-form textarea,' +
-      '#app-form input[type=date],#app-form input[type=time]')].some(el => el.value.trim() !== '');
-    const chosen = document.querySelector('#app-form input:checked') !== null;
-    const listed = [...document.querySelectorAll('#app-form select')].some(el => el.selectedIndex > 0);
-    return !filled && !chosen && !listed;
-  }
-
-  async function init() {
-    let painted = false, paintedJson = '';
-    // ?fresh=1 skips the cache entirely — handy when checking form edits
-    const skipCache = /[?&]fresh=1/.test(location.search);
-
-    try {
-      const cached = skipCache ? null : localStorage.getItem(CACHE_KEY);
-      if (cached) { boot(JSON.parse(cached)); painted = true; paintedJson = cached; }
-    } catch (e) { /* cache is best-effort */ }
-
-    try {
-      const fresh = await fetchStructure();
-      const freshJson = JSON.stringify(fresh);
-      try { localStorage.setItem(CACHE_KEY, freshJson); } catch (e) {}
-      if (!painted) {
-        boot(fresh);
-      } else if (freshJson !== paintedJson && formIsUntouched()) {
-        // form changed since last visit and nothing has been filled in yet —
-        // safe to swap in the current version. (If the applicant has already
-        // started answering, we leave their session alone.)
-        boot(fresh);
-      }
-    } catch (err) {
-      if (!painted) {
-        $('loading').style.display = 'none';
-        $('load-error').style.display = '';
-        $('load-error-msg').textContent =
-          API_URL.indexOf('PASTE_') === 0
-            ? 'The form is not connected yet (API_URL has not been set).'
-            : 'Please check your connection and try again.';
-      }
-    }
-  }
-
-  function boot(data) {
-    FORM = data.form; CONDITIONS = data.conditions || [];
-    $('loading').style.display = 'none';
-    $('load-error').style.display = 'none';
-    render();
-    $('app-form').style.display = '';
-  }
-
-  /* ---------- render ---------- */
-  const conditionalPrefixes = () => CONDITIONS.map(c => norm(c.showSections));
-  const isConditional = title => conditionalPrefixes().some(p => norm(title).indexOf(p) === 0);
-
-  function itemHtml(item) {
-    const id = 'q' + item.id;
-    const req = item.required ? '<span class="req" aria-hidden="true">*</span>' : '';
-    const help = item.helpText ? `<p class="help">${esc(item.helpText)}</p>` : '';
-    let html = '';
-    switch (item.type) {
-      case 'HEADER':
-        return `<div class="in-head"><svg class="paw" viewBox="0 0 24 24" aria-hidden="true"><use href="#paw"/></svg>
-                <h3>${esc(item.title)}</h3></div>` +
-               (item.helpText ? `<p class="sec-sub">${esc(item.helpText)}</p>` : '');
-      case 'TEXT': {
-        const rk = ruleFor(item.title);
-        const r = rk ? FIELD_RULES[rk] : null;
-        const extra = rk ? ` data-rule="${rk}"${r.numeric ? ` inputmode="numeric" maxlength="${r.maxlen}"` : ''}` : '';
-        html = `<label class="title" for="${id}">${esc(item.title)}${req}</label>${help}
-                <input type="text" id="${id}" data-id="${item.id}" data-type="TEXT" ${item.required?'data-req="1"':''}${extra}>`; break;
-      }
-      case 'PARAGRAPH_TEXT':
-        html = `<label class="title" for="${id}">${esc(item.title)}${req}</label>${help}
-                <textarea id="${id}" data-id="${item.id}" data-type="PARAGRAPH_TEXT" ${item.required?'data-req="1"':''}></textarea>`; break;
-      case 'MULTIPLE_CHOICE':
-      case 'CHECKBOX': {
-        const t = item.type === 'CHECKBOX' ? 'checkbox' : 'radio';
-        html = `<span class="title">${esc(item.title)}${req}</span>${help}
-          <div role="group" data-id="${item.id}" data-type="${item.type}" data-title="${esc(item.title)}"
-               ${item.required?'data-req="1"':''}>`;
-        item.choices.forEach(c => {
-          html += `<label class="opt"><input type="${t}" name="${id}" value="${esc(c)}"><span>${esc(c)}</span></label>`;
-        });
-        if (item.hasOther) {
-          html += `<label class="opt other-row"><input type="${t}" name="${id}" value="__other__"><span>Other:</span></label>
-                   <input type="text" class="other-text" placeholder="Your answer" aria-label="Other answer">`;
-        }
-        html += '</div>';
-        if (item.type === 'MULTIPLE_CHOICE' && norm(item.title) === norm(SOFT_DECLINE.question)) {
-          html += `<div class="decline-note" data-decline hidden>${esc(SOFT_DECLINE.message)}</div>`;
-        }
-        break;
-      }
-      case 'LIST':
-        html = `<label class="title" for="${id}">${esc(item.title)}${req}</label>${help}
-          <select id="${id}" data-id="${item.id}" data-type="LIST" ${item.required?'data-req="1"':''}>
-            <option value="">Choose…</option>
-            ${item.choices.map(c => `<option value="${esc(c)}">${esc(c)}</option>`).join('')}
-          </select>`; break;
-      case 'SCALE': {
-        let cells = '';
-        for (let v = item.scale.min; v <= item.scale.max; v++)
-          cells += `<label class="cell">${v}<input type="radio" name="${id}" value="${v}"></label>`;
-        html = `<span class="title">${esc(item.title)}${req}</span>${help}
-          <div class="scale" role="group" data-id="${item.id}" data-type="SCALE" ${item.required?'data-req="1"':''}>
-            <span class="lbl">${esc(item.scale.minLabel)}</span>${cells}<span class="lbl">${esc(item.scale.maxLabel)}</span>
-          </div>`; break;
-      }
-      case 'DATE':
-        html = `<label class="title" for="${id}">${esc(item.title)}${req}</label>${help}
-                <input type="date" id="${id}" data-id="${item.id}" data-type="DATE" ${item.required?'data-req="1"':''}>`; break;
-      case 'TIME':
-        html = `<label class="title" for="${id}">${esc(item.title)}${req}</label>${help}
-                <input type="time" id="${id}" data-id="${item.id}" data-type="TIME" ${item.required?'data-req="1"':''}>`; break;
-      case 'FILE_NOTICE':
-        html = `<span class="title">${esc(item.title)}</span>
-                <p class="notice">File uploads can't be accepted here — please email any documents to the rescue.</p>`; break;
-      default: return '';
-    }
-    return `<div class="q">${html}<p class="err-msg">This question is required.</p></div>`;
-  }
-
-  function render() {
-    document.title = (FORM.title || 'Application') + " — Big Dogs Don't Cry";
-    $('form-title').textContent = FORM.title || 'Application';
-    if (FORM.description) { $('intro').textContent = FORM.description; $('intro').hidden = false; }
-
-    const root = $('sections');
-    root.innerHTML = '';
-    FORM.sections.forEach(sec => {
-      let inner = '';
-      const cond = isConditional(sec.title || '');
-      if (sec.title) {
-        if (cond) inner += `<p class="eyebrow">A few more questions</p>`;
-        inner += `<div class="tag">${esc(sec.title)}</div>`;
-        if (sec.helpText) inner += `<p class="sec-sub">${esc(sec.helpText)}</p>`;
-      }
-      sec.items.forEach(it => { inner += itemHtml(it); });
-      if (!inner) return;
-      root.insertAdjacentHTML('beforeend',
-        `<div class="sec${cond ? ' conditional' : ''}" data-sec-title="${esc(sec.title || '')}">${inner}</div>`);
-    });
-    applyConditions(false);
-  }
-
-  /* ---------- conditional sections ---------- */
-  function currentAnswer(groupEl) {
-    const sel = groupEl.querySelector('input:checked');
-    return sel ? sel.value : '';
-  }
-
-  function applyConditions(animate) {
-    CONDITIONS.forEach(cond => {
-      const trigger = [...document.querySelectorAll('[data-type="MULTIPLE_CHOICE"]')]
-        .find(g => norm(g.dataset.title) === norm(cond.question));
-      const shown = trigger && norm(currentAnswer(trigger)) === norm(cond.answer);
-      document.querySelectorAll('.sec').forEach(sec => {
-        if (norm(sec.dataset.secTitle).indexOf(norm(cond.showSections)) === 0) {
-          const wasHidden = sec.dataset.hidden === '1';
-          sec.dataset.hidden = shown ? '' : '1';
-          if (shown && wasHidden && animate) {
-            sec.classList.remove('reveal'); void sec.offsetWidth; sec.classList.add('reveal');
-          }
-          if (!shown) {
-            sec.querySelectorAll('input[type=text],input[type=date],input[type=time],textarea').forEach(el => el.value = '');
-            sec.querySelectorAll('input:checked').forEach(el => el.checked = false);
-            sec.querySelectorAll('select').forEach(el => el.selectedIndex = 0);
-            sec.querySelectorAll('.q.invalid').forEach(q => q.classList.remove('invalid'));
-          }
-        }
-      });
-    });
-  }
-  document.addEventListener('change', e => {
-    if (e.target.closest && e.target.closest('#app-form')) { applyConditions(true); applyDecline(); }
-  });
-
-  // numeric fields: strip anything that isn't a digit as the user types/pastes
-  document.addEventListener('input', e => {
-    const el = e.target;
-    if (el.dataset && el.dataset.rule && FIELD_RULES[el.dataset.rule].numeric) {
-      const clean = el.value.replace(/\D/g, '');
-      if (clean !== el.value) el.value = clean;
-    }
-  });
-
-  function applyDecline() {
-    document.querySelectorAll('[data-type="MULTIPLE_CHOICE"]').forEach(g => {
-      if (norm(g.dataset.title) !== norm(SOFT_DECLINE.question)) return;
-      const note = g.parentElement.querySelector('[data-decline]');
-      if (note) note.hidden = norm(currentAnswer(g)) !== norm(SOFT_DECLINE.answer);
-    });
-  }
-
-  /* ---------- collect + validate (visible sections only) ---------- */
-  function collect() {
-    const answers = {};
-    let firstInvalid = null;
-    document.querySelectorAll('.sec:not([data-hidden="1"]) [data-id]').forEach(el => {
-      const id = el.dataset.id, type = el.dataset.type, wrap = el.closest('.q');
-      let val = null;
-      if (['TEXT','PARAGRAPH_TEXT','DATE','TIME','LIST'].includes(type)) {
-        val = el.value.trim();
-      } else if (type === 'MULTIPLE_CHOICE' || type === 'SCALE') {
-        val = currentAnswer(el);
-        if (val === '__other__') val = (el.querySelector('.other-text')?.value || '').trim();
-      } else if (type === 'CHECKBOX') {
-        val = [...el.querySelectorAll('input:checked')].map(i =>
-          i.value === '__other__' ? (el.querySelector('.other-text')?.value || '').trim() : i.value
-        ).filter(Boolean);
-      }
-      const empty = val === '' || (Array.isArray(val) && val.length === 0);
-      let error = '';
-      if (el.dataset.req && empty) error = 'This question is required.';
-      if (!error && !empty && el.dataset.rule) {
-        const r = FIELD_RULES[el.dataset.rule];
-        if (!r.test(val)) error = r.msg;
-      }
-      if (!error && type === 'CHECKBOX' && mustCheckAll(el.dataset.title || '')) {
-        const boxes = [...el.querySelectorAll('input[type=checkbox]')].filter(i => i.value !== '__other__');
-        if (boxes.some(b => !b.checked)) error = CHECK_ALL_MSG;
-      }
-      wrap.classList.toggle('invalid', !!error);
-      if (error) wrap.querySelector('.err-msg').textContent = error;
-      if (error && !firstInvalid) firstInvalid = wrap;
-      if (!empty) answers[id] = val;
-    });
-    return { answers, firstInvalid };
-  }
-
-  /* ---------- optimistic submit (POST as text/plain = no CORS preflight) ---------- */
-  document.addEventListener('submit', e => {
-    if (e.target.id !== 'app-form') return;
-    e.preventDefault();
-    const banner = $('banner');
-    banner.className = 'banner';
-    const { answers, firstInvalid } = collect();
-    if (firstInvalid) {
-      firstInvalid.scrollIntoView({ behavior: 'smooth', block: 'center' });
-      return;
-    }
-
-    $('app-form').style.display = 'none';
-    $('intro').hidden = true;
-    $('thanks').style.display = 'block';
-    $('sync-note').textContent = 'Finishing up in the background…';
-    $('sync-note').className = 'sync';
-    window.scrollTo({ top: 0, behavior: 'smooth' });
-
-    fetch(API_URL, { method: 'POST', body: JSON.stringify({ answers }) })
-      .then(r => r.json())
-      .then(data => {
-        if (!data.ok) throw new Error(data.error || 'The server rejected the submission.');
-        $('sync-note').textContent = '✓ Application saved';
-        $('sync-note').className = 'sync done';
-      })
-      .catch(err => {
-        $('thanks').style.display = 'none';
-        $('app-form').style.display = '';
-        $('intro').hidden = !FORM.description;
-        banner.className = 'banner error';
-        banner.textContent = 'Your application could not be saved: ' + err.message +
-          ' — your answers are still here, please press Submit again.';
-        window.scrollTo({ top: 0, behavior: 'smooth' });
-      });
-  });
-
-  init();
-
-  /* ---------- iframe auto-height (for embedding on bigdogsdontcry.com) ----------
-     When this page is inside an iframe, it reports its content height to the
-     parent so the embed can resize and the page scrolls as one document. */
-  (function () {
-    if (window.self === window.top) return; // not embedded
-    const report = () => parent.postMessage(
-      { type: 'bddc-form-height', height: document.documentElement.scrollHeight }, '*');
-    new ResizeObserver(report).observe(document.body);
-    window.addEventListener('load', report);
-    report();
-  })();
-</script>
 </body>
 </html>
