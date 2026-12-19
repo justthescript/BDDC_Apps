@@ -1,0 +1,605 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Small &amp; Other Animal Adoption Application — Big Dogs Don't Cry</title>
+  <link rel="icon" href="https://static.wixstatic.com/media/4cb683_05e0caab333f4a7fbbe32afe00aa585d~mv2.jpg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Zilla+Slab:ital,wght@0,500;0,600;0,700;1,500&family=Source+Sans+3:wght@400;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root{
+      --ink:#3F3B3A; --ink-deep:#2E2B2A;
+      --pink:#EA3C85; --pink-deep:#C22B6E; --blush:#FDEDF4;
+      --paper:#FAF7F5; --card:#FFFFFF; --line:#E7E0DC;
+      --muted:#8A8280; --err:#C0392B;
+    }
+    *{box-sizing:border-box}
+    body{
+      margin:0;color:var(--ink);
+      font-family:'Source Sans 3',system-ui,sans-serif;font-size:16px;line-height:1.55;
+      background-color:var(--paper);
+      background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240' viewBox='0 0 240 240'%3E%3Cg fill='%233F3B3A' fill-opacity='0.05'%3E%3Cg transform='translate(38 40) rotate(-18) scale(1.5)'%3E%3Cellipse cx='7' cy='7.5' rx='2' ry='2.7'/%3E%3Cellipse cx='12' cy='6' rx='2' ry='2.7'/%3E%3Cellipse cx='17' cy='7.5' rx='2' ry='2.7'/%3E%3Cpath d='M12 11c-3.4 0-6.4 2.6-6.4 5.5 0 1.9 1.5 3 3.2 3 1.2 0 2.1-.5 3.2-.5s2 .5 3.2.5c1.7 0 3.2-1.1 3.2-3C18.4 13.6 15.4 11 12 11z'/%3E%3C/g%3E%3Cg transform='translate(150 150) rotate(14) scale(1.5)'%3E%3Cellipse cx='7' cy='7.5' rx='2' ry='2.7'/%3E%3Cellipse cx='12' cy='6' rx='2' ry='2.7'/%3E%3Cellipse cx='17' cy='7.5' rx='2' ry='2.7'/%3E%3Cpath d='M12 11c-3.4 0-6.4 2.6-6.4 5.5 0 1.9 1.5 3 3.2 3 1.2 0 2.1-.5 3.2-.5s2 .5 3.2.5c1.7 0 3.2-1.1 3.2-3C18.4 13.6 15.4 11 12 11z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");
+    }
+
+    .masthead{background:var(--ink);color:#fff;padding:40px 20px 26px;text-align:center;position:relative;}
+    .masthead img{width:150px;height:150px;border-radius:50%;object-fit:cover;
+      border:4px solid var(--pink);background:#fff;display:block;margin:0 auto 18px;
+      box-shadow:0 6px 20px rgba(0,0,0,.35);}
+    .masthead h1{font-family:'Zilla Slab',serif;font-weight:700;
+      font-size:clamp(1.7rem,4.5vw,2.5rem);margin:0;letter-spacing:.3px;}
+    .masthead .rule{width:56px;height:4px;background:var(--pink);border-radius:2px;margin:14px auto 12px;}
+    .masthead .org{font-size:.85rem;letter-spacing:.2em;text-transform:uppercase;color:#D9D3D0;}
+    .masthead .org a{color:var(--pink);text-decoration:none;font-weight:600;}
+    .roofline{display:block;width:100%;height:42px;margin-top:-1px;}
+
+    .wrap{max-width:760px;margin:0 auto;padding:10px 16px 64px;}
+    .intro{background:var(--card);border:1px solid var(--line);border-radius:18px;
+      padding:22px 26px;margin:16px 0 26px;white-space:pre-wrap;
+      border-left:6px solid var(--pink);
+      font-family:'Zilla Slab',serif;font-size:1.05rem;}
+
+    /* loading / load-error states */
+    .state{max-width:520px;margin:60px auto;text-align:center;}
+    .state .paw{width:38px;height:38px;fill:var(--pink);}
+    .state h2{font-family:'Zilla Slab',serif;font-weight:600;margin:12px 0 6px;}
+    .state p{color:var(--muted);margin:0 0 18px;}
+    .state button{font:inherit;font-weight:600;background:var(--ink);color:#fff;border:none;
+      border-radius:999px;padding:10px 28px;cursor:pointer;}
+    .state button:hover{background:var(--pink);}
+    @keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
+    .state.loading .paw{animation:bob 1s ease-in-out infinite;}
+
+    .sec{background:var(--card);border:1px solid var(--line);border-radius:18px;
+      margin:30px 0;padding:0 26px 12px;position:relative;
+      box-shadow:0 2px 10px rgba(63,59,58,.05);}
+    .sec[data-hidden="1"]{display:none;}
+    .tag{display:inline-flex;align-items:center;gap:10px;position:relative;top:-18px;margin-bottom:-4px;
+      background:var(--ink);color:#fff;border-radius:999px;padding:9px 22px 9px 14px;
+      font-family:'Zilla Slab',serif;font-weight:600;font-size:1.12rem;letter-spacing:.02em;
+      box-shadow:0 3px 8px rgba(63,59,58,.25);}
+    .tag::before{content:'';width:9px;height:9px;border-radius:50%;
+      background:var(--paper);box-shadow:inset 0 1px 2px rgba(0,0,0,.5);flex:none;}
+    .sec:nth-of-type(even) .tag{background:var(--pink);}
+    .sec-sub{color:var(--muted);margin:-2px 0 10px;white-space:pre-wrap;}
+
+    .sec.conditional{background:linear-gradient(180deg,#FFF7FB 0%,#fff 70%);border:2px dashed var(--pink);}
+    .sec.conditional .tag{background:var(--pink-deep);}
+    .sec.conditional .eyebrow{font-size:.72rem;letter-spacing:.18em;text-transform:uppercase;
+      color:var(--pink-deep);font-weight:700;margin:-8px 0 4px;}
+    @keyframes unlock{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+    .sec.reveal{animation:unlock .35s ease;}
+
+    .q{padding:16px 2px 18px;border-bottom:2px dashed var(--line);}
+    .sec .q:last-child{border-bottom:none;}
+    .q .title{display:block;font-weight:600;font-size:1.03rem;margin-bottom:4px;}
+    .req{color:var(--pink);font-weight:700;margin-left:3px;}
+    .help{color:var(--muted);font-size:.9rem;margin:0 0 10px;white-space:pre-wrap;}
+    .q.invalid{background:#FFF5F3;border-left:4px solid var(--err);
+      margin:0 -14px;padding-left:16px;padding-right:12px;border-radius:8px;}
+    .err-msg{color:var(--err);font-size:.88rem;margin-top:8px;display:none;}
+    .q.invalid .err-msg{display:block;}
+    .in-head{display:flex;align-items:center;gap:10px;margin:20px 0 2px;}
+    .in-head h3{font-family:'Zilla Slab',serif;font-weight:600;font-size:1.15rem;margin:0;}
+    .paw{width:20px;height:20px;flex:none;fill:var(--pink);}
+
+    input[type=text],input[type=date],input[type=time],textarea,select{
+      width:100%;font:inherit;color:var(--ink);border:1.5px solid var(--line);
+      border-radius:10px;padding:10px 12px;background:#FDFBFA;}
+    textarea{min-height:110px;resize:vertical;}
+    input:focus,textarea:focus,select:focus{outline:none;border-color:var(--pink);
+      background:#fff;box-shadow:0 0 0 3px var(--blush);}
+
+    .opt{display:flex;align-items:flex-start;gap:10px;padding:9px 12px;margin:4px 0;
+      border-radius:10px;cursor:pointer;border:1.5px solid transparent;}
+    .opt:hover{background:var(--blush);}
+    .opt:has(input:checked){background:var(--blush);border-color:var(--pink);}
+    .opt input{accent-color:var(--pink);margin-top:4px;width:17px;height:17px;flex:none;}
+    .opt input:focus-visible{outline:2px solid var(--pink);outline-offset:2px;}
+    .other-row input[type=text]{margin:2px 0 4px 39px;width:calc(100% - 39px);}
+    .scale{display:flex;align-items:center;gap:6px;flex-wrap:wrap;}
+    .scale .lbl{color:var(--muted);font-size:.9rem;}
+    .scale .cell{text-align:center;padding:4px 6px;border-radius:8px;}
+    .scale .cell:has(input:checked){background:var(--blush);}
+    .scale .cell input{accent-color:var(--pink);display:block;margin:4px auto 0;}
+    .notice{color:var(--muted);font-style:italic;}
+    .decline-note{background:var(--blush);border-left:4px solid var(--pink);border-radius:10px;
+      padding:12px 16px;margin-top:10px;font-family:'Zilla Slab',serif;color:var(--ink-deep);}
+
+    .actions{margin-top:34px;text-align:center;}
+    button.submit{font-family:'Zilla Slab',serif;font-weight:600;font-size:1.18rem;letter-spacing:.03em;
+      background:var(--ink);color:#fff;border:none;border-radius:999px;
+      padding:15px 46px;cursor:pointer;display:inline-flex;align-items:center;gap:12px;
+      transition:background .15s ease,transform .15s ease,box-shadow .15s ease;
+      box-shadow:0 4px 14px rgba(63,59,58,.28);}
+    button.submit .paw{fill:#fff;width:22px;height:22px;}
+    button.submit:hover{background:var(--pink);transform:translateY(-2px);
+      box-shadow:0 8px 18px rgba(234,60,133,.35);}
+    button.submit:focus-visible{outline:3px solid var(--pink);outline-offset:3px;}
+    .banner{display:none;border-radius:14px;padding:16px 20px;margin:16px 0;font-weight:600;}
+    .banner.error{display:block;background:#FDECEA;color:var(--err);border:1px solid #F5C6C0;}
+
+    .thanks{display:none;background:var(--card);border:1px solid var(--line);
+      border-radius:18px;overflow:hidden;margin-top:20px;
+      box-shadow:0 4px 18px rgba(63,59,58,.08);}
+    .thanks-head{background:var(--ink);color:#fff;text-align:center;padding:34px 24px 26px;}
+    .thanks-head .heart{width:40px;height:40px;fill:var(--pink);display:block;margin:0 auto 10px;}
+    .thanks-head h2{font-family:'Zilla Slab',serif;font-weight:700;
+      font-size:clamp(1.4rem,3.5vw,1.9rem);margin:0;}
+    .thanks-body{padding:28px 34px 34px;font-size:1.02rem;}
+    .thanks-body p{margin:0 0 16px;}
+    .thanks-body strong{color:var(--pink-deep);}
+    .thanks-body .closing{font-family:'Zilla Slab',serif;font-style:italic;font-size:1.08rem;
+      border-left:4px solid var(--pink);padding:4px 0 4px 16px;margin-top:22px;color:var(--ink-deep);}
+    .paw-trail{display:flex;justify-content:center;gap:14px;margin:22px 0 0;}
+    .paw-trail .paw{width:16px;height:16px;opacity:.85;}
+    .paw-trail .paw:nth-child(even){transform:rotate(18deg) translateY(-4px);opacity:.55;}
+    .paw-trail .paw:nth-child(odd){transform:rotate(-14deg);}
+    .sync{color:var(--muted);font-size:.85rem;margin-top:18px;text-align:center;}
+    .sync.done{color:var(--pink);font-weight:600;}
+
+    footer{text-align:center;color:var(--muted);font-size:.85rem;padding:26px 12px 40px;}
+    footer a{color:var(--pink);text-decoration:none;font-weight:600;}
+    @media (max-width:560px){
+      .sec{padding:0 16px 10px;}
+      .thanks-body{padding:22px 20px 26px;}
+      .masthead img{width:120px;height:120px;}
+    }
+    @media (prefers-reduced-motion: reduce){
+      *{transition:none !important;animation:none !important;scroll-behavior:auto !important;}
+    }
+  </style>
+  <style>
+    /* extras for this form (the rest is shared with /apply/) */
+    input[type=email],input[type=tel],input[type=number]{
+      width:100%;font:inherit;color:var(--ink);border:1.5px solid var(--line);
+      border-radius:10px;padding:10px 12px;background:#FDFBFA;}
+    input[type=number]{max-width:160px;}
+    .q[hidden]{display:none;}
+    .agree .opt{align-items:flex-start;}
+    .agree .opt span{font-size:.97rem;}
+    .info-block{white-space:pre-wrap;font-size:.95rem;background:#FDFBFA;border:1px solid var(--line);
+      border-radius:12px;padding:14px 16px;max-height:340px;overflow:auto;}
+    .info-block strong{display:block;margin-top:10px;color:var(--ink-deep);}
+    .other-text{margin-top:4px;}
+    .hp{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden;}
+    button.submit[disabled]{opacity:.6;cursor:wait;transform:none;}
+  </style>
+</head>
+<body>
+  <header class="masthead">
+    <img src="https://static.wixstatic.com/media/4cb683_05e0caab333f4a7fbbe32afe00aa585d~mv2.jpg" alt="Big Dogs Don't Cry logo">
+    <h1>Small &amp; Other Animal Adoption Application</h1>
+    <div class="rule" aria-hidden="true"></div>
+    <div class="org"><a href="https://www.bigdogsdontcry.com">Big Dogs Don't Cry</a></div>
+  </header>
+  <svg class="roofline" viewBox="0 0 800 42" preserveAspectRatio="none" aria-hidden="true">
+    <path d="M0,0 L800,0 L800,10 L430,10 L400,34 L370,10 L0,10 Z" fill="#3F3B3A"/>
+  </svg>
+
+  <main class="wrap">
+    <div id="intro" class="intro">This application is for guinea pigs, rabbits, and other small or exotic animals in our care. It helps us determine whether an animal in our rescue is the best fit for your household. You cannot complete this application without the presence of the primary adopter.
+
+The right to refuse any adoption of any animal is reserved and refusal is under the discretion of the adoption counselors. The right to contact landlords, associations, and veterinarians is reserved by the rescue. Answer the questions for the primary adopter and the physical location where the animal will live. The adoption fee is paid, and the adoption contract must be signed, at the time of placement. Until the contract is finalized and payment is made, the animal remains in the ownership of Big Dogs Don't Cry. We reserve the right to request a home visit prior to approval.</div>
+
+    <form id="app-form" novalidate>
+      <div id="sections"></div>
+      <div class="hp" aria-hidden="true"><label>Leave this empty <input type="text" id="hp-website" tabindex="-1" autocomplete="off"></label></div>
+      <div id="banner" class="banner"></div>
+      <div class="actions">
+        <button type="submit" class="submit" id="submit-btn">
+          <svg class="paw" viewBox="0 0 24 24" aria-hidden="true"><use href="#paw"/></svg>
+          <span id="submit-label">Submit Application</span>
+        </button>
+      </div>
+    </form>
+
+    <div id="thanks" class="thanks">
+      <div class="thanks-head">
+        <svg class="heart" viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M12 6.2 C10.4 2.8 4.6 3.6 4.6 8 c0 4 5 7.4 7.4 9.6 C14.4 15.4 19.4 12 19.4 8 c0-4.4-5.8-5.2-7.4-1.8 z"/>
+        </svg>
+        <h2>Thank You for Applying!</h2>
+      </div>
+      <div class="thanks-body">
+        <p>Thank you for applying to adopt from <strong>Big Dogs Don't Cry</strong>! Your application has been received.</p>
+        <p>One of our volunteers will review it and follow up with you soon, usually within a few days. We may contact your references, your veterinarian, and your landlord (if you rent) as part of the review.</p>
+        <p class="closing">Thank you for choosing to adopt. Small animals deserve second chances too!</p>
+        <div class="paw-trail" aria-hidden="true">
+          <svg class="paw" viewBox="0 0 24 24"><use href="#paw"/></svg>
+          <svg class="paw" viewBox="0 0 24 24"><use href="#paw"/></svg>
+          <svg class="paw" viewBox="0 0 24 24"><use href="#paw"/></svg>
+          <svg class="paw" viewBox="0 0 24 24"><use href="#paw"/></svg>
+          <svg class="paw" viewBox="0 0 24 24"><use href="#paw"/></svg>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <footer>Big Dogs Don't Cry &middot; Merrillville, Indiana &middot; <a href="https://www.bigdogsdontcry.com">bigdogsdontcry.com</a></footer>
+
+  <svg width="0" height="0" style="position:absolute">
+    <defs>
+      <g id="paw">
+        <ellipse cx="7" cy="7.5" rx="2" ry="2.7"/><ellipse cx="12" cy="6" rx="2" ry="2.7"/>
+        <ellipse cx="17" cy="7.5" rx="2" ry="2.7"/>
+        <path d="M12 11c-3.4 0-6.4 2.6-6.4 5.5 0 1.9 1.5 3 3.2 3 1.2 0 2.1-.5 3.2-.5s2 .5 3.2.5c1.7 0 3.2-1.1 3.2-3C18.4 13.6 15.4 11 12 11z"/>
+      </g>
+    </defs>
+  </svg>
+
+<script>
+  /* ================================================================
+   * CONFIG: paste the Apps Script web app /exec URL here
+   * (see other-application/apps-script/Code.gs for setup steps).
+   * Submissions are emailed to bigdogsdontcryrescue@gmail.com.
+   * ================================================================ */
+  const API_URL = 'PASTE_APPS_SCRIPT_EXEC_URL_HERE';
+
+  const YN = ['Yes', 'No'];
+
+  /* ------------------------------------------------------------------
+   * The questions. Types: text, email, phone, zip, number, textarea,
+   * radio, checks, date, agree (single required checkbox), info (text only).
+   * show: {id, eq} | {id, gt} | {id, in:[...]}: only shown when it matches.
+   * ------------------------------------------------------------------ */
+  const SECTIONS = [
+    { title: 'About You', items: [
+      { id: 'name', t: 'text', label: 'Your Name', help: 'Name of primary adopter', req: true },
+      { id: 'species', t: 'radio', label: 'This application is for:', req: true,
+        opts: ['Guinea Pig', 'Rabbit'], other: 'Other (please tell us what kind of animal)' },
+      { id: 'specific', t: 'radio', label: "Is there a specific pet you're interested in adopting?", req: true, opts: YN },
+      { id: 'petName', t: 'text', label: 'Name of the pet you are applying for', req: true, show: { id: 'specific', eq: 'Yes' } },
+      { id: 'secondChoice', t: 'text', label: 'Please list your second choice here', help: 'Write "None" if you only want this pet.', req: true, show: { id: 'specific', eq: 'Yes' } },
+      { id: 'pair', t: 'radio', label: 'Would you consider adopting a bonded pair?',
+        help: 'Guinea pigs and rabbits are social animals and are often happiest with a companion of their own kind. Some of ours must be adopted together.',
+        req: true, opts: ['Yes', 'No', 'Maybe, I would like to learn more'] },
+      { id: 'street', t: 'text', label: 'Street Address', req: true },
+      { id: 'city', t: 'text', label: 'City', req: true },
+      { id: 'state', t: 'text', label: 'State', req: true },
+      { id: 'zip', t: 'zip', label: 'Zip Code', req: true },
+      { id: 'phone', t: 'phone', label: 'Primary phone number', req: true },
+      { id: 'phone2', t: 'phone', label: 'Secondary phone number' },
+      { id: 'email', t: 'email', label: 'Email', req: true }
+    ]},
+
+    { title: 'Your Household', items: [
+      { id: 'adults', t: 'number', label: 'How many adults (over the age of 18) live in your home?', req: true, min: 1 },
+      { id: 'adultNames', t: 'textarea', label: 'Please list full names and birth dates of all adults in your home:', req: true },
+      { id: 'adultsAgree', t: 'radio', label: 'Are all the adults in your home aware and in agreement about adopting this pet?', req: true, opts: YN },
+      { id: 'kids', t: 'number', label: 'How many children (under the age of 18) live in your home?', req: true, min: 0 },
+      { id: 'kidAges', t: 'text', label: 'What are their ages?', req: true, show: { id: 'kids', gt: 0 } },
+      { id: 'kidHandling', t: 'textarea', label: 'How will children interact with and handle the animal, and how will you supervise them?',
+        help: 'Small animals are fragile and can be injured if dropped or squeezed. Many prefer not to be picked up.', req: true, show: { id: 'kids', gt: 0 } },
+      { id: 'caregiver', t: 'text', label: 'Who will be the primary caregiver for this animal?',
+        help: 'An adult must be responsible for daily care, even if the animal is for a child.', req: true },
+      { id: 'allergic', t: 'radio', label: 'Is anyone in your home allergic to any pets, hay, or bedding?', req: true, opts: YN },
+      { id: 'fear', t: 'radio', label: 'Does anyone in your home fear pets?', req: true, opts: YN },
+      { id: 'smoke', t: 'radio', label: 'Does anyone smoke in the home?',
+        help: 'This question does not exclude you from approval. Small animals have sensitive respiratory systems, so it helps us consider a specific animal’s medical needs.', req: true, opts: YN },
+      { id: 'discussed', t: 'radio', label: 'Have you discussed this application with all members of your household?', req: true,
+        opts: ['Yes', 'No', "Yes, adults have discussed. Kids don't know yet."] }
+    ]},
+
+    { title: 'Current & Past Pets', items: [
+      { id: 'petCount', t: 'number', label: 'How many pets do you currently have in your home?', req: true, min: 0 },
+      { id: 'petList', t: 'textarea', label: 'Please list name, species, breed, sex, and age of all pets currently living in the household:', req: true, show: { id: 'petCount', gt: 0 } },
+      { id: 'predators', t: 'textarea', label: 'If you have dogs, cats, ferrets, birds of prey, or snakes, how will you keep your new pet safe from them?',
+        help: 'Even friendly dogs and cats can injure or frighten small animals. Write "N/A" if none.', req: true, show: { id: 'petCount', gt: 0 } },
+      { id: 'altered', t: 'radio', label: 'Are all of your pets spayed/neutered?', req: true, opts: YN, show: { id: 'petCount', gt: 0 } },
+      { id: 'alteredWhy', t: 'textarea', label: 'If not, explain why', req: true, show: { id: 'altered', eq: 'No' } },
+      { id: 'vaccinated', t: 'radio', label: 'Are all of your pets up to date on vaccinations and vet care?', req: true, opts: YN, show: { id: 'petCount', gt: 0 } },
+      { id: 'vaccinatedWhy', t: 'textarea', label: 'If not, explain why', req: true, show: { id: 'vaccinated', eq: 'No' } },
+      { id: 'experience', t: 'radio', label: 'Have you cared for this type of animal before?', req: true, opts: YN },
+      { id: 'experienceDesc', t: 'textarea', label: 'Tell us about that experience (what animals, how long, what you learned)', req: true, show: { id: 'experience', eq: 'Yes' } },
+      { id: 'research', t: 'textarea', label: "If you haven't owned this type of animal, what have you done to learn about its care?", req: true, show: { id: 'experience', eq: 'No' } },
+      { id: 'rescueBefore', t: 'radio', label: 'Have you ever adopted a pet from a rescue?', req: true, opts: YN },
+      { id: 'rescueWhich', t: 'text', label: "If you answered 'yes', which one?", req: true, show: { id: 'rescueBefore', eq: 'Yes' } },
+      { id: 'returned', t: 'radio', label: 'Have you ever returned a pet to a shelter or rescue, rehomed a pet, or had to euthanize a pet?', req: true, opts: YN },
+      { id: 'returnedWhy', t: 'textarea', label: 'If yes, explain', req: true, show: { id: 'returned', eq: 'Yes' } }
+    ]},
+
+    { title: 'Your Home', items: [
+      { id: 'ownRent', t: 'radio', label: 'Do you own or rent your home?', req: true, opts: ['Own', 'Rent'] },
+      { id: 'landlord', t: 'radio', label: "Renters: have you contacted your landlord to find out if there are any restrictions on the kind or number of pets you can have?",
+        req: true, opts: ['Yes', 'No', 'Not yet, but I will', "It's written in our lease"], show: { id: 'ownRent', eq: 'Rent' } },
+      { id: 'landlordNote', t: 'info', show: { id: 'ownRent', eq: 'Rent' },
+        label: 'If you rent, you must show us a written letter from your landlord or a copy of the section of your lease stating that you are allowed to have this type of pet and showing any limitations. If you live in a condo or townhome, you must show us written proof that you are allowed to have a pet there and show any restrictions.' },
+      { id: 'homeType', t: 'radio', label: 'What type of home?', req: true, opts: ['House', 'Condo / Townhome', 'Apartment', 'Mobile Home'] },
+      { id: 'housing', t: 'radio', label: 'Where will the animal live?', req: true,
+        opts: ['Indoors full-time', 'Indoors, with supervised outdoor time', 'Outdoor hutch or enclosure'], other: 'Other' },
+      { id: 'room', t: 'text', label: 'Which room or area of the home will its enclosure be in?', help: 'For example: living room, bedroom, finished basement.', req: true },
+      { id: 'enclosure', t: 'textarea', label: 'Describe the cage, pen, or enclosure you plan to use, including its approximate size.',
+        help: 'For example: 4 ft x 2 ft cage plus an exercise pen, or a 2x4 C&C grid cage. Many store-bought "starter" cages are too small; we are happy to help you choose.', req: true },
+      { id: 'climate', t: 'radio', label: 'Will the animal be kept in a temperature-controlled space (not a garage, porch, or unheated/uncooled area)?',
+        help: 'Rabbits and guinea pigs are very sensitive to heat and can suffer heatstroke above about 80°F.', req: true, opts: YN },
+      { id: 'proofed', t: 'radio', label: 'Is the area where the animal will roam protected from electrical cords, toxic plants, and other hazards?',
+        req: true, opts: ['Yes', 'No', 'Not yet, but it will be before adoption'] }
+    ]},
+
+    { title: 'Daily Care & Lifestyle', items: [
+      { id: 'work', t: 'radio', label: 'Do you work outside the home?', req: true,
+        opts: ['Yes', 'No', 'One applicant is home/works from home', 'We work different shifts'] },
+      { id: 'workHours', t: 'textarea', label: 'If you work outside the home, how many hours per day are you away?', req: true, show: { id: 'work', eq: 'Yes' } },
+      { id: 'occupation', t: 'textarea', label: 'What is your occupation, or what do you do for a living?', req: true },
+      { id: 'alone', t: 'textarea', label: 'How many hours per day will this pet be alone?', help: 'Please explain.', req: true },
+      { id: 'outTime', t: 'textarea', label: 'How much time each day will the animal spend out of its enclosure for exercise and interaction?', req: true },
+      { id: 'socialize', t: 'radio', label: 'Can you provide daily exercise, handling, socialization, and enrichment?', req: true, opts: YN },
+      { id: 'diet', t: 'textarea', label: 'What do you plan to feed your new pet?',
+        help: 'For example: unlimited hay, fresh vegetables, pellets, and vitamin C for guinea pigs.', req: true },
+      { id: 'cleaning', t: 'textarea', label: 'How often will you clean the enclosure and change bedding or litter?', req: true },
+      { id: 'grooming', t: 'radio', label: 'Are you prepared for regular nail trims and grooming, done yourself or by a vet or groomer?', req: true, opts: YN },
+      { id: 'behavior', t: 'textarea', label: 'How will you handle unwanted behaviors such as chewing, biting, digging, or litter box accidents?', req: true },
+      { id: 'adjust', t: 'radio', label: 'Do you understand that adopting a pet may require adjustments to your daily routine?', req: true, opts: YN },
+      { id: 'lifespan', t: 'radio', label: 'Do you understand that rabbits can live 8–12 years and guinea pigs 5–8 years, and are you prepared to care for this pet for its whole life?', req: true, opts: YN },
+      { id: 'backup', t: 'text', label: 'Who will care for the pet if you are unavailable?', help: 'Traveling, emergencies', req: true },
+      { id: 'reason', t: 'checks', label: 'What is your reason for adopting?', help: 'Check all that apply', req: true,
+        opts: ['A family pet/companion', 'A companion for a pet I already have', 'A pet for my child', 'A gift for someone else', 'An office or classroom pet'], other: 'Other' },
+      { id: 'issues', t: 'radio', label: "Are you willing to work through your new pet's issues, if any?", req: true, opts: ['Yes', 'No', 'Maybe, it depends on the issues'] },
+      { id: 'returnCause', t: 'textarea', label: 'What would cause you to return a pet?', req: true },
+      { id: 'contactRescue', t: 'radio', label: 'Do you agree to contact the rescue for support or if any issues arise?', req: true, opts: YN }
+    ]},
+
+    { title: 'Veterinary Care', items: [
+      { id: 'vetInfo', t: 'info', label: 'Please provide your current veterinary facility contact information. If you do not have a current vet, please list your previous veterinarian.' },
+      { id: 'exoticVet', t: 'radio', label: 'Does your vet treat rabbits, guinea pigs, or exotic animals?',
+        help: 'Not all vets see small or exotic animals. They need a vet with experience in their species.', req: true,
+        opts: ['Yes', "No, but I will find one before adoption", "I'm not sure"] },
+      { id: 'vetName', t: 'text', label: 'Veterinary Clinic Name', req: true },
+      { id: 'vetAddress', t: 'text', label: 'Address', req: true },
+      { id: 'vetPhone', t: 'phone', label: 'Phone Number', req: true },
+      { id: 'vetRecordNames', t: 'textarea', label: 'Please provide full names for all the people the vet records could be under:', req: true },
+      { id: 'checkups', t: 'radio', label: 'Do you agree to have necessary/regular check-ups administered by a reputable veterinarian experienced with this species?', req: true, opts: YN },
+      { id: 'emergencyCost', t: 'radio', label: 'Are you financially prepared for emergency vet care?',
+        help: 'Small animals often hide illness, and exotic vet visits can cost several hundred dollars.', req: true, opts: YN }
+    ]},
+
+    { title: 'References', help: 'Please provide two personal references: people who know you, and at least one who is not family. A friend, pet sitter, groomer, etc. are all fine.', items: [
+      { id: 'ref1Name', t: 'text', label: 'Reference 1: Name', req: true },
+      { id: 'ref1Rel', t: 'text', label: 'Reference 1: Relationship to you', req: true },
+      { id: 'ref1Phone', t: 'phone', label: 'Reference 1: Phone Number', req: true },
+      { id: 'ref1Email', t: 'email', label: 'Reference 1: Email', req: true },
+      { id: 'ref2Name', t: 'text', label: 'Reference 2: Name', req: true },
+      { id: 'ref2Rel', t: 'text', label: 'Reference 2: Relationship to you', req: true },
+      { id: 'ref2Phone', t: 'phone', label: 'Reference 2: Phone Number', req: true },
+      { id: 'ref2Email', t: 'email', label: 'Reference 2: Email', req: true }
+    ]},
+
+    { title: 'Are You Ready to Adopt?', items: [
+      { id: 'ready', t: 'info', html: true, label:
+        'Here are some things to think about before you make a commitment.' +
+        '<strong>WHY DO YOU WANT A PET?</strong>It’s surprising how many people don’t ask themselves this simple question before they take a pet home. Rabbits and guinea pigs can live for many years, so be prepared to care for them over their lifetime. Good people sometimes find themselves in unexpected circumstances which prevent them from keeping their pets. If this should happen, please contact us. We will help, and our pets must come back to the rescue.' +
+        '<strong>CAN YOU AFFORD A PET?</strong>The costs of pet ownership add up: a proper enclosure, hay, fresh vegetables, pellets, bedding or litter, chew toys, spaying and neutering, and veterinary care with an exotic-animal vet.' +
+        '<strong>ARE YOU PREPARED TO DEAL WITH ANY CHALLENGES A PET MAY PRESENT?</strong>Chewed cords and furniture, litter accidents, daily cage cleaning, dental problems, and unexpected medical emergencies are common parts of small-animal ownership.' +
+        '<strong>CAN YOU HAVE A PET WHERE YOU LIVE?</strong>Many landlords and rental communities restrict pets. Make sure you know if and how you are limited by housing policies before you bring a companion animal home.' +
+        '<strong>IS IT A GOOD TIME TO ADOPT A PET?</strong>Waiting until you’re settled is probably wise if you’re a student, a member of the military, or travel frequently for work, among other concerns.' +
+        '<strong>ARE YOUR LIVING ARRANGEMENTS SUITABLE FOR THE PET YOU HAVE IN MIND?</strong>Small animals need more space than most people expect, a safe area to run, and protection from heat, drafts, and other pets. Do your research, and use our rescue volunteers as a resource.' +
+        '<strong>WILL YOU BE A RESPONSIBLE PET OWNER?</strong>Giving your pet love, companionship, exercise, a healthy diet, and regular veterinary care are all essential.' +
+        '<strong>WHO WILL CARE FOR YOUR PET WHILE YOU ARE AWAY ON VACATION?</strong>Plan for a pet sitter or boarding facility that is experienced with small animals, or reliable friends and neighbors who will care for your pet while you are away.' }
+    ]},
+
+    { title: 'Adoption Agreement & Liability Waiver',
+      help: 'This Adoption Agreement and Liability Waiver (“Agreement”) is entered into as of the date set forth below by Big Dogs Don’t Cry, Inc. (“BDDC”), a nonprofit organization, and the undersigned adopter (“Adopter”). The Adopter has voluntarily expressed an interest in adopting a pet in the care and custody of BDDC. In consideration of BDDC’s agreement to allow the Adopter to adopt a pet from its care, the Adopter agrees to the following terms (check all boxes):',
+      items: [
+      { id: 'a1', t: 'agree', req: true, label: 'The adopter certifies that all statements provided in this application are complete, accurate, and true, and that the adopter has answered thoroughly and honestly.' },
+      { id: 'a2', t: 'agree', req: true, label: 'The adopter consents to the rescue visiting their home, either physically or virtually, to check on the pet after adoption.' },
+      { id: 'a3', t: 'agree', req: true, label: 'The adopter understands the needs of the pet as described above and further certifies that they are financially and physically able to care for the animal.' },
+      { id: 'a4', t: 'agree', req: true, label: 'The adopter certifies that they have never been convicted of animal cruelty or neglect.' },
+      { id: 'a5', t: 'agree', req: true, label: "The adopter agrees to allow a representative from Big Dogs Don't Cry, Inc. to contact their veterinarian for a reference." },
+      { id: 'a6', t: 'agree', req: true, label: 'Care and Well-being: The Adopter agrees to provide a safe, secure, and loving home for the pet, including appropriate housing, food, medical care, and enrichment. The Adopter agrees to provide the pet with adequate exercise, mental stimulation, and veterinary care throughout the pet’s life.' },
+      { id: 'a7', t: 'agree', req: true, label: 'Ownership of the Pet: The pet being adopted remains the property of BDDC until the adoption is finalized, and all legal ownership transfers to the Adopter upon completion of this process and the payment of any applicable adoption fee.' },
+      { id: 'a8', t: 'agree', req: true, label: 'Return of the Pet: If, at any time, the Adopter can no longer care for the pet, they agree to return the pet to BDDC, without question. The Adopter will not rehome the pet or transfer ownership without written consent from BDDC.' },
+      { id: 'a9', t: 'agree', req: true, label: 'Behavior and Health: The Adopter agrees to maintain regular veterinary care and to work with BDDC should the pet have any health or behavioral issues that require professional care. The Adopter agrees to provide updates to BDDC as needed on the pet’s health and progress.' },
+      { id: 'a10', t: 'agree', req: true, label: 'Acknowledgment of Risks: The Adopter acknowledges that adopting a pet involves inherent risks, including but not limited to bites, scratches, and other physical injuries, and in some cases, serious bodily injury or death. The Adopter fully understands these risks and voluntarily assumes all such risks associated with adopting and interacting with the pet.' },
+      { id: 'a11', t: 'agree', req: true, label: "Adoption Zoonotic Disease Awareness Disclosure: The adopter acknowledges that adopting a pet from Big Dogs Don't Cry may involve exposure to zoonotic diseases, which can be transmitted between animals and humans. These diseases include, but are not limited to, rabies, ringworm, and certain bacterial and viral infections. The adopter understands the importance of following all provided hygiene practices, personal protective equipment guidelines, and any other safety protocols to minimize these risks." },
+      { id: 'a12', t: 'agree', req: true, label: 'Release and Waiver of Liability: The Adopter, for themselves, their heirs, personal representatives, and assigns, hereby agrees to release, waive, discharge, and hold harmless BDDC, its directors, officers, employees, volunteers, agents, representatives, and any other parties acting on behalf of BDDC, from any and all liability, claims, demands, and causes of action arising out of or in any way related to the Adopter’s adoption of the pet, including but not limited to injuries or damages caused to third parties (such as visitors, other animals, or property) resulting from the Adopter’s actions, interactions with the pet, or the pet’s behavior. This waiver includes claims of bodily injury, property damage, death, or other losses, whether caused by the negligence of BDDC or otherwise.' },
+      { id: 'a13', t: 'agree', req: true, label: "Indemnification: The Adopter agrees to indemnify and hold harmless BDDC, its directors, officers, employees, agents, and representatives from any claims, damages, losses, or expenses (including reasonable attorney's fees) arising out of the Adopter’s actions or omissions during the adoption period, or any claims brought against BDDC due to the Adopter’s ownership and care of the pet." },
+      { id: 'a14', t: 'agree', req: true, label: 'Medical Consent: In the event of an injury or emergency, the Adopter grants BDDC permission to seek medical treatment on their behalf, understanding that BDDC will make reasonable efforts to contact the Adopter or their emergency contact as soon as possible. This consent includes treatment for injuries or health conditions sustained while interacting with or caring for the pet.' },
+      { id: 'a15', t: 'agree', req: true, label: 'Age and Legal Capacity: The Adopter confirms that they are at least 18 years of age.' },
+      { id: 'signature', t: 'text', req: true, label: 'Signature: type your full name',
+        help: 'By typing your name, the Adopter affirms that they have read, understood, and voluntarily agree to the terms of this waiver and release. The Adopter further affirms that they are physically and mentally capable of caring for the pet, and will comply with the terms and responsibilities outlined in the Adoption Agreement & acknowledge the Zoonotic Disease Awareness Disclosure.' },
+      { id: 'date', t: 'date', label: 'Date:', req: true },
+      { id: 'heard', t: 'text', label: 'How did you hear about us?', req: true },
+      { id: 'terms', t: 'agree', req: true, label: 'I have read and agree to the Terms and Conditions at the link below.',
+        link: 'https://bit.ly/3iaLmVa' }
+    ]}
+  ];
+
+  /* ------------------------------ helpers ------------------------------ */
+  const $ = id => document.getElementById(id);
+  const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const ITEMS = {};
+  SECTIONS.forEach(s => s.items.forEach(it => { it.section = s.title; ITEMS[it.id] = it; }));
+
+  const RULES = {
+    phone: { numeric: true, maxlen: 10, test: v => /^\d{10}$/.test(v), msg: 'Please enter a 10-digit phone number (numbers only).' },
+    zip:   { numeric: true, maxlen: 5,  test: v => /^\d{5}$/.test(v),  msg: 'Please enter a 5-digit ZIP code (numbers only).' },
+    email: { test: v => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v), msg: 'Please enter a valid email address.' }
+  };
+
+  /* ------------------------------ render ------------------------------- */
+  function field(it) {
+    const id = 'f_' + it.id;
+    const req = it.req ? '<span class="req" aria-hidden="true">*</span>' : '';
+    const help = it.help ? `<p class="help">${esc(it.help)}</p>` : '';
+    const reqAttr = it.req ? ' data-req="1"' : '';
+    let h = '';
+    switch (it.t) {
+      case 'text': case 'email': case 'phone': case 'zip': {
+        const r = RULES[it.t];
+        const type = it.t === 'email' ? 'email' : it.t === 'phone' ? 'tel' : 'text';
+        const extra = r && r.numeric ? ` inputmode="numeric" maxlength="${r.maxlen}"` : '';
+        const ac = { name: 'name', email: 'email', phone: 'tel', street: 'street-address', city: 'address-level2', state: 'address-level1', zip: 'postal-code' }[it.id];
+        h = `<label class="title" for="${id}">${esc(it.label)}${req}</label>${help}
+             <input type="${type}" id="${id}" data-field="${it.id}"${reqAttr}${r ? ` data-rule="${it.t}"` : ''}${extra}${ac ? ` autocomplete="${ac}"` : ''}>`;
+        break;
+      }
+      case 'number':
+        h = `<label class="title" for="${id}">${esc(it.label)}${req}</label>${help}
+             <input type="number" id="${id}" data-field="${it.id}" min="${it.min ?? 0}" step="1" inputmode="numeric"${reqAttr}>`;
+        break;
+      case 'date':
+        h = `<label class="title" for="${id}">${esc(it.label)}${req}</label>${help}
+             <input type="date" id="${id}" data-field="${it.id}"${reqAttr}>`;
+        break;
+      case 'textarea':
+        h = `<label class="title" for="${id}">${esc(it.label)}${req}</label>${help}
+             <textarea id="${id}" data-field="${it.id}"${reqAttr}></textarea>`;
+        break;
+      case 'radio': case 'checks': {
+        const type = it.t === 'radio' ? 'radio' : 'checkbox';
+        h = `<span class="title" id="${id}_l">${esc(it.label)}${req}</span>${help}
+             <div role="${type === 'radio' ? 'radiogroup' : 'group'}" aria-labelledby="${id}_l" data-field="${it.id}" data-kind="${it.t}"${reqAttr}>`;
+        it.opts.forEach(o => { h += `<label class="opt"><input type="${type}" name="${id}" value="${esc(o)}"><span>${esc(o)}</span></label>`; });
+        if (it.other) {
+          h += `<label class="opt"><input type="${type}" name="${id}" value="__other__"><span>${esc(it.other)}</span></label>
+                <input type="text" class="other-text" aria-label="${esc(it.other)}" placeholder="Please specify" hidden>`;
+        }
+        h += '</div>';
+        break;
+      }
+      case 'agree':
+        h = `<div data-field="${it.id}" data-kind="agree"${reqAttr}>
+               <label class="opt"><input type="checkbox" value="Agreed"><span>${esc(it.label)}${req}</span></label>
+               ${it.link ? `<p class="help" style="margin-left:39px"><a href="${esc(it.link)}" target="_blank" rel="noopener" style="color:var(--pink-deep)">Read the Terms and Conditions</a></p>` : ''}
+             </div>`;
+        break;
+      case 'info':
+        h = `<div class="info-block">${it.html ? it.label : esc(it.label)}</div>`;
+        return `<div class="q" data-q="${it.id}">${h}</div>`;
+    }
+    return `<div class="q${it.t === 'agree' ? ' agree' : ''}" data-q="${it.id}">${h}<p class="err-msg">This question is required.</p></div>`;
+  }
+
+  function render() {
+    let html = '';
+    SECTIONS.forEach(s => {
+      html += `<div class="sec"><div class="tag">${esc(s.title)}</div>` +
+        (s.help ? `<p class="sec-sub">${esc(s.help)}</p>` : '') +
+        s.items.map(field).join('') + '</div>';
+    });
+    $('sections').innerHTML = html;
+    const today = new Date();
+    $('f_date').value = new Date(today.getTime() - today.getTimezoneOffset() * 60000).toISOString().slice(0, 10);
+    applyConditions();
+  }
+
+  /* ------------------------------ values ------------------------------- */
+  function rawValue(it) {
+    const el = document.querySelector(`[data-field="${it.id}"]`);
+    if (!el) return '';
+    if (it.t === 'radio' || it.t === 'checks') {
+      const other = el.querySelector('.other-text');
+      const vals = [...el.querySelectorAll('input:checked')].map(i =>
+        i.value === '__other__' ? (other.value.trim() ? 'Other: ' + other.value.trim() : '__other_empty__') : i.value);
+      return it.t === 'radio' ? (vals[0] || '') : vals;
+    }
+    if (it.t === 'agree') return el.querySelector('input').checked ? 'Agreed' : '';
+    return el.value.trim();
+  }
+
+  function isShown(it) {
+    if (!it.show) return true;
+    const dep = ITEMS[it.show.id];
+    if (!isShown(dep)) return false;
+    const v = rawValue(dep);
+    if ('eq' in it.show) return v === it.show.eq;
+    if ('gt' in it.show) return v !== '' && Number(v) > it.show.gt;
+    if ('in' in it.show) return it.show.in.includes(v);
+    return true;
+  }
+
+  function applyConditions() {
+    Object.values(ITEMS).forEach(it => {
+      const q = document.querySelector(`[data-q="${it.id}"]`);
+      const shown = isShown(it);
+      q.hidden = !shown;
+      if (!shown) q.classList.remove('invalid');
+    });
+    document.querySelectorAll('[data-kind="radio"],[data-kind="checks"]').forEach(g => {
+      const other = g.querySelector('.other-text');
+      if (other) other.hidden = !g.querySelector('input[value="__other__"]:checked');
+    });
+  }
+
+  document.addEventListener('change', e => { if (e.target.closest('#app-form')) applyConditions(); });
+  document.addEventListener('input', e => {
+    const el = e.target;
+    if (el.dataset && el.dataset.rule && RULES[el.dataset.rule].numeric) {
+      const clean = el.value.replace(/\D/g, '');
+      if (clean !== el.value) el.value = clean;
+    }
+    if (el.type === 'number') applyConditions();
+  });
+
+  /* ------------------------- collect & validate ------------------------ */
+  function collect() {
+    const answers = [];
+    let firstInvalid = null;
+    Object.values(ITEMS).forEach(it => {
+      if (it.t === 'info' || !isShown(it)) return;
+      const q = document.querySelector(`[data-q="${it.id}"]`);
+      let v = rawValue(it);
+      let error = '';
+      const list = Array.isArray(v) ? v : [v];
+      if (list.includes('__other_empty__')) error = 'Please type your answer in the box.';
+      const empty = Array.isArray(v) ? v.length === 0 : v === '';
+      if (!error && it.req && empty) error = it.t === 'agree' ? 'Please check this box to continue.' : 'This question is required.';
+      if (!error && !empty && RULES[it.t] && !RULES[it.t].test(v)) error = RULES[it.t].msg;
+      if (!error && it.t === 'number' && !empty && !(Number.isInteger(Number(v)) && Number(v) >= (it.min ?? 0))) error = 'Please enter a whole number.';
+      q.classList.toggle('invalid', !!error);
+      if (error) { q.querySelector('.err-msg').textContent = error; if (!firstInvalid) firstInvalid = q; }
+      answers.push({ id: it.id, section: it.section, question: it.label, answer: Array.isArray(v) ? v.join(', ') : v });
+    });
+    return { answers, firstInvalid };
+  }
+
+  /* ------------------------------ submit ------------------------------- */
+  $('app-form').addEventListener('submit', e => {
+    e.preventDefault();
+    const banner = $('banner');
+    banner.className = 'banner';
+    const { answers, firstInvalid } = collect();
+    if (firstInvalid) { firstInvalid.scrollIntoView({ behavior: 'smooth', block: 'center' }); return; }
+
+    if (API_URL.indexOf('PASTE_') === 0) {
+      banner.className = 'banner error';
+      banner.textContent = 'This form is not connected yet. Please email bigdogsdontcryrescue@gmail.com to apply.';
+      return;
+    }
+
+    const btn = $('submit-btn');
+    btn.disabled = true; $('submit-label').textContent = 'Sending…';
+    const payload = { form: 'other-animal-adoption', website: $('hp-website').value, answers };
+
+    // text/plain body = no CORS preflight (Apps Script can't answer OPTIONS)
+    fetch(API_URL, { method: 'POST', body: JSON.stringify(payload) })
+      .then(r => r.json())
+      .then(data => {
+        if (!data.ok) throw new Error(data.error || 'The server rejected the submission.');
+        $('app-form').style.display = 'none';
+        $('intro').hidden = true;
+        $('thanks').style.display = 'block';
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      })
+      .catch(err => {
+        banner.className = 'banner error';
+        banner.textContent = 'Your application could not be sent: ' + err.message +
+          '. Your answers are still here; please press Submit again.';
+      })
+      .finally(() => { btn.disabled = false; $('submit-label').textContent = 'Submit Application'; });
+  });
+
+  render();
+
+  /* iframe auto-height (for embedding on bigdogsdontcry.com) */
+  (function () {
+    if (window.self === window.top) return;
+    const report = () => parent.postMessage({ type: 'bddc-form-height', height: document.documentElement.scrollHeight }, '*');
+    new ResizeObserver(report).observe(document.body);
+    window.addEventListener('load', report);
+    report();
+  })();
+</script>
+</body>
+</html>
